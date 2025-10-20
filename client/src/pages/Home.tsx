@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { User } from "lucide-react";
+import { User, Shield } from "lucide-react";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -21,14 +21,14 @@ export default function Home() {
 
         <div className="space-y-4">
           <Card
-            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6"
+            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-blue-500"
             data-testid="button-select-lorenzo"
             onClick={() => selectUser("Lorenzo")}
           >
             <div className="text-center space-y-2">
               <div className="flex justify-center">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-8 h-8 text-primary" />
+                <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center">
+                  <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
                 </div>
               </div>
               <h2 className="text-lg font-medium text-foreground">Lorenzo</h2>
@@ -36,17 +36,32 @@ export default function Home() {
           </Card>
 
           <Card
-            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6"
-            data-testid="button-select-amico"
-            onClick={() => selectUser("Amico")}
+            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-green-500"
+            data-testid="button-select-stefano"
+            onClick={() => selectUser("Stefano")}
           >
             <div className="text-center space-y-2">
               <div className="flex justify-center">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-8 h-8 text-primary" />
+                <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center">
+                  <User className="w-8 h-8 text-green-600 dark:text-green-400" />
                 </div>
               </div>
-              <h2 className="text-lg font-medium text-foreground">Amico</h2>
+              <h2 className="text-lg font-medium text-foreground">Stefano</h2>
+            </div>
+          </Card>
+
+          <Card
+            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 mt-8 border-l-4 border-l-red-500"
+            data-testid="button-select-admin"
+            onClick={() => selectUser("Admin")}
+          >
+            <div className="text-center space-y-2">
+              <div className="flex justify-center">
+                <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center">
+                  <Shield className="w-8 h-8 text-red-600 dark:text-red-400" />
+                </div>
+              </div>
+              <h2 className="text-lg font-medium text-foreground">Admin</h2>
             </div>
           </Card>
         </div>

@@ -65,9 +65,9 @@ export class MemStorage implements IStorage {
   private initializeDefaultData() {
     // Create default users
     const lorenzo: User = { id: randomUUID(), name: "Lorenzo" };
-    const amico: User = { id: randomUUID(), name: "Amico" };
+    const stefano: User = { id: randomUUID(), name: "Stefano" };
     this.users.set(lorenzo.id, lorenzo);
-    this.users.set(amico.id, amico);
+    this.users.set(stefano.id, stefano);
 
     // Create default actions - +1 points
     const actions1 = [
