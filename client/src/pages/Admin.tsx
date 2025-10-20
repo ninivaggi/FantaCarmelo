@@ -271,24 +271,7 @@ export default function AdminPage() {
                     Imposta il numero di azioni che ogni giocatore può scegliere per categoria
                   </p>
 
-                  {!activeWeek ? (
-                    <div className="mb-4 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-md">
-                      <p className="text-sm font-medium text-foreground mb-2">
-                        Nessuna settimana attiva
-                      </p>
-                      <p className="text-xs text-muted-foreground mb-3">
-                        Crea una nuova settimana per poter configurare i limiti del draft.
-                      </p>
-                      <Button
-                        size="sm"
-                        onClick={() => newWeekMutation.mutate()}
-                        disabled={newWeekMutation.isPending}
-                        data-testid="button-create-week-admin"
-                      >
-                        Crea Nuova Settimana
-                      </Button>
-                    </div>
-                  ) : (
+                  {activeWeek && (
                     <div className="mb-4 p-3 bg-muted rounded-md">
                       <p className="text-sm font-medium">
                         Settimana {activeWeek.weekNumber} attiva
@@ -352,23 +335,26 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t">
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      Totale azioni per giocatore: {totalConfig}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Ogni giocatore potrà scegliere fino a {totalConfig} azioni seguendo questi limiti
-                    </p>
+                {!activeWeek && (
+                  <div className="pt-4 border-t">
+                    <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-md">
+                      <p className="text-sm font-medium text-foreground mb-2">
+                        Nessuna settimana attiva
+                      </p>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Crea una nuova settimana per poter configurare i limiti del draft.
+                      </p>
+                      <Button
+                        size="sm"
+                        onClick={() => newWeekMutation.mutate()}
+                        disabled={newWeekMutation.isPending}
+                        data-testid="button-create-week-admin"
+                      >
+                        Crea Nuova Settimana
+                      </Button>
+                    </div>
                   </div>
-                  <Button
-                    onClick={handleSaveConfig}
-                    disabled={saveConfigMutation.isPending || !activeWeek}
-                    data-testid="button-save-config"
-                  >
-                    Salva Impostazioni
-                  </Button>
-                </div>
+                )}
               </div>
             </Card>
           </TabsContent>

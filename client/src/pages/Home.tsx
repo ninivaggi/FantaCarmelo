@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { User, CheckSquare, Calendar, Trophy, Settings2, ListChecks } from "lucide-react";
+import { User, Trophy, Settings2, ListChecks } from "lucide-react";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -16,27 +16,7 @@ export default function Home() {
         <div className="text-center space-y-6">
           <h1 className="text-4xl font-bold text-foreground">Fanta Carmelo</h1>
           
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 max-w-5xl mx-auto">
-            <Button
-              variant="outline"
-              className="h-20 flex flex-col gap-2"
-              onClick={() => setLocation("/actions")}
-              data-testid="button-go-to-actions"
-            >
-              <CheckSquare className="w-6 h-6" />
-              <span>Azioni</span>
-            </Button>
-            
-            <Button
-              variant="outline"
-              className="h-20 flex flex-col gap-2"
-              onClick={() => setLocation("/draft")}
-              data-testid="button-go-to-draft"
-            >
-              <Calendar className="w-6 h-6" />
-              <span>Draft</span>
-            </Button>
-            
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
             <Button
               variant="outline"
               className="h-20 flex flex-col gap-2"
