@@ -22,10 +22,10 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Edit2, Settings2, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Edit2, ArrowLeft } from "lucide-react";
 import type { Action, Week, WeeklyConfig } from "@shared/schema";
 
 export default function AdminPage() {
@@ -258,26 +258,9 @@ export default function AdminPage() {
           <ArrowLeft className="w-4 h-4 mr-2" />
           Indietro
         </Button>
-        
-        <div>
-          <h2 className="text-2xl font-semibold text-foreground mb-2">Pannello Gestione</h2>
-          <p className="text-sm text-muted-foreground">
-            Gestisci azioni e configurazione settimanale
-          </p>
-        </div>
 
         <Tabs defaultValue={tabFromUrl} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="config" data-testid="tab-config">
-              <Settings2 className="w-4 h-4 mr-2" />
-              Configurazione
-            </TabsTrigger>
-            <TabsTrigger value="actions" data-testid="tab-actions">
-              Gestione Azioni
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="config" className="space-y-6 mt-6">
+          <TabsContent value="config" className="space-y-6">
             <Card className="p-6">
               <div className="space-y-6">
                 <div>
@@ -390,7 +373,7 @@ export default function AdminPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="actions" className="space-y-6 mt-6">
+          <TabsContent value="actions" className="space-y-6">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
                 Gestisci le azioni disponibili nel gioco
