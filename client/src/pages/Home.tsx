@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { User, CheckSquare, Calendar, Trophy, Settings } from "lucide-react";
+import { User, CheckSquare, Calendar, Trophy, Settings2, ListChecks } from "lucide-react";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -16,7 +16,7 @@ export default function Home() {
         <div className="text-center space-y-6">
           <h1 className="text-4xl font-bold text-foreground">Fanta Carmelo</h1>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 max-w-5xl mx-auto">
             <Button
               variant="outline"
               className="h-20 flex flex-col gap-2"
@@ -50,11 +50,21 @@ export default function Home() {
             <Button
               variant="outline"
               className="h-20 flex flex-col gap-2"
-              onClick={() => setLocation("/admin")}
-              data-testid="button-go-to-admin"
+              onClick={() => setLocation("/admin?tab=config")}
+              data-testid="button-go-to-config"
             >
-              <Settings className="w-6 h-6" />
-              <span>Gestione</span>
+              <Settings2 className="w-6 h-6" />
+              <span>Configurazione</span>
+            </Button>
+            
+            <Button
+              variant="outline"
+              className="h-20 flex flex-col gap-2"
+              onClick={() => setLocation("/admin?tab=actions")}
+              data-testid="button-go-to-manage-actions"
+            >
+              <ListChecks className="w-6 h-6" />
+              <span className="text-sm">Gestione Azioni</span>
             </Button>
           </div>
         </div>

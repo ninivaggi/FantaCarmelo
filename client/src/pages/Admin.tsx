@@ -31,6 +31,10 @@ import type { Action, Week, WeeklyConfig } from "@shared/schema";
 export default function AdminPage() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  
+  const urlParams = new URLSearchParams(window.location.search);
+  const tabFromUrl = urlParams.get('tab') || 'config';
+  
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -262,7 +266,7 @@ export default function AdminPage() {
           </p>
         </div>
 
-        <Tabs defaultValue="config" className="w-full">
+        <Tabs defaultValue={tabFromUrl} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="config" data-testid="tab-config">
               <Settings2 className="w-4 h-4 mr-2" />
