@@ -1,14 +1,18 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { User } from "lucide-react";
+import { User, Settings } from "lucide-react";
 
 export default function Home() {
   const [, setLocation] = useLocation();
 
   const selectUser = (userName: string) => {
     localStorage.setItem("currentUser", userName);
-    setLocation("/actions");
+    if (userName === "Admin") {
+      setLocation("/admin");
+    } else {
+      setLocation("/actions");
+    }
   };
 
   return (

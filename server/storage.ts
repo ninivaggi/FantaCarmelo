@@ -230,7 +230,11 @@ export class MemStorage implements IStorage {
 
   async createWeek(insertWeek: InsertWeek): Promise<Week> {
     const id = randomUUID();
-    const week: Week = { ...insertWeek, id };
+    const week: Week = { 
+      ...insertWeek, 
+      id,
+      isActive: insertWeek.isActive ?? false 
+    };
     this.weeks.set(id, week);
     return week;
   }
@@ -292,7 +296,14 @@ export class MemStorage implements IStorage {
 
   async createWeeklyConfig(insertConfig: InsertWeeklyConfig): Promise<WeeklyConfig> {
     const id = randomUUID();
-    const config: WeeklyConfig = { ...insertConfig, id };
+    const config: WeeklyConfig = {
+      weekId: insertConfig.weekId,
+      actions1: insertConfig.actions1 ?? 2,
+      actions2: insertConfig.actions2 ?? 2,
+      actions3: insertConfig.actions3 ?? 1,
+      actionsSpecial: insertConfig.actionsSpecial ?? 0,
+      id
+    };
     this.weeklyConfigs.set(id, config);
     return config;
   }
