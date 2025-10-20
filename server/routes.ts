@@ -6,7 +6,6 @@ import {
   insertWeekSchema,
   insertDraftedActionSchema,
   insertCompletedActionSchema,
-  insertWeeklyConfigSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -290,36 +289,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(scores);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
-    }
-  });
-
-  // Weekly Configs
-  app.get("/api/config/:weekId", async (req, res) => {
-    try {
-      const config = await storage.getWeeklyConfig(req.params.weekId);
-      if (!config) {
-        return res.status(404).json({ message: "Config not found" });
-      }
-      res.json(config);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.post("/api/config", async (req, res) => {
-    try {
-      const validatedData = insertWeeklyConfigSchema.parse(req.body);
-      const existingConfig = await storage.getWeeklyConfig(validatedData.weekId);
-      
-      if (existingConfig) {
-        const updated = await storage.updateWeeklyConfig(validatedData.weekId, validatedData);
-        res.json(updated);
-      } else {
-        const config = await storage.createWeeklyConfig(validatedData);
-        res.status(201).json(config);
-      }
-    } catch (error: any) {
-      res.status(400).json({ message: error.message });
     }
   });
 

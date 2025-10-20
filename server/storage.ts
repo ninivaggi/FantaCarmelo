@@ -9,8 +9,6 @@ import {
   type InsertDraftedAction,
   type CompletedAction,
   type InsertCompletedAction,
-  type WeeklyConfig,
-  type InsertWeeklyConfig,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -45,11 +43,6 @@ export interface IStorage {
   getCompletedActionsByWeek(weekId: string): Promise<CompletedAction[]>;
   getCompletedActionsByUserAndWeek(userId: string, weekId: string): Promise<CompletedAction[]>;
   createCompletedAction(completed: InsertCompletedAction): Promise<CompletedAction>;
-
-  // Weekly Configs
-  getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined>;
-  createWeeklyConfig(config: InsertWeeklyConfig): Promise<WeeklyConfig>;
-  updateWeeklyConfig(weekId: string, config: Partial<InsertWeeklyConfig>): Promise<WeeklyConfig | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -58,7 +51,6 @@ export class MemStorage implements IStorage {
   private weeks: Map<string, Week>;
   private draftedActions: Map<string, DraftedAction>;
   private completedActions: Map<string, CompletedAction>;
-  private weeklyConfigs: Map<string, WeeklyConfig>;
 
   constructor() {
     this.users = new Map();
@@ -66,7 +58,6 @@ export class MemStorage implements IStorage {
     this.weeks = new Map();
     this.draftedActions = new Map();
     this.completedActions = new Map();
-    this.weeklyConfigs = new Map();
     
     this.initializeDefaultData();
   }
@@ -74,9 +65,9 @@ export class MemStorage implements IStorage {
   private initializeDefaultData() {
     // Create default users
     const lorenzo: User = { id: randomUUID(), name: "Lorenzo" };
-    const stefano: User = { id: randomUUID(), name: "Stefano" };
+    const amico: User = { id: randomUUID(), name: "Amico" };
     this.users.set(lorenzo.id, lorenzo);
-    this.users.set(stefano.id, stefano);
+    this.users.set(amico.id, amico);
 
     // Create default actions - +1 points
     const actions1 = [
@@ -230,11 +221,7 @@ export class MemStorage implements IStorage {
 
   async createWeek(insertWeek: InsertWeek): Promise<Week> {
     const id = randomUUID();
-    const week: Week = { 
-      ...insertWeek, 
-      id,
-      isActive: insertWeek.isActive ?? false 
-    };
+    const week: Week = { ...insertWeek, id };
     this.weeks.set(id, week);
     return week;
   }
@@ -287,33 +274,6 @@ export class MemStorage implements IStorage {
     const completed: CompletedAction = { ...insertCompleted, id };
     this.completedActions.set(id, completed);
     return completed;
-  }
-
-  // Weekly Configs
-  async getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined> {
-    return Array.from(this.weeklyConfigs.values()).find((config) => config.weekId === weekId);
-  }
-
-  async createWeeklyConfig(insertConfig: InsertWeeklyConfig): Promise<WeeklyConfig> {
-    const id = randomUUID();
-    const config: WeeklyConfig = {
-      weekId: insertConfig.weekId,
-      actions1: insertConfig.actions1 ?? 2,
-      actions2: insertConfig.actions2 ?? 2,
-      actions3: insertConfig.actions3 ?? 1,
-      actionsSpecial: insertConfig.actionsSpecial ?? 0,
-      id
-    };
-    this.weeklyConfigs.set(id, config);
-    return config;
-  }
-
-  async updateWeeklyConfig(weekId: string, insertConfig: Partial<InsertWeeklyConfig>): Promise<WeeklyConfig | undefined> {
-    const existing = Array.from(this.weeklyConfigs.values()).find((config) => config.weekId === weekId);
-    if (!existing) return undefined;
-    const updated: WeeklyConfig = { ...existing, ...insertConfig, weekId };
-    this.weeklyConfigs.set(existing.id, updated);
-    return updated;
   }
 }
 
