@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,12 +25,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Layout } from "@/components/Layout";
-import { Plus, Trash2, Edit2, Settings2 } from "lucide-react";
+import { Plus, Trash2, Edit2, Settings2, ArrowLeft } from "lucide-react";
 import type { Action, Week, WeeklyConfig } from "@shared/schema";
 
 export default function AdminPage() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -220,13 +221,21 @@ export default function AdminPage() {
 
   if (actionsLoading) {
     return (
-      <Layout>
-        <div className="space-y-4">
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Indietro
+          </Button>
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-16 w-full" />
           ))}
         </div>
-      </Layout>
+      </div>
     );
   }
 
@@ -235,8 +244,17 @@ export default function AdminPage() {
     parseInt(config1) + parseInt(config2) + parseInt(config3) + parseInt(configSpecial);
 
   return (
-    <Layout>
-      <div className="space-y-6">
+    <div className="min-h-screen bg-background p-4">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <Button
+          variant="ghost"
+          onClick={() => setLocation("/")}
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Indietro
+        </Button>
+        
         <div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">Pannello Gestione</h2>
           <p className="text-sm text-muted-foreground">
@@ -554,6 +572,6 @@ export default function AdminPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Layout>
+    </div>
   );
 }

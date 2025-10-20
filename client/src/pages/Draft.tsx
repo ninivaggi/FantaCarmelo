@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Layout } from "@/components/Layout";
-import { CheckCircle2, Circle, Lock, Calendar, AlertCircle } from "lucide-react";
+import { CheckCircle2, Circle, Lock, Calendar, AlertCircle, ArrowLeft } from "lucide-react";
 import type { Action, DraftedAction, Week, WeeklyConfig } from "@shared/schema";
 
 interface ActionWithDraftStatus extends Action {
@@ -18,6 +18,7 @@ interface ActionWithDraftStatus extends Action {
 
 export default function DraftPage() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const currentUser = localStorage.getItem("currentUser") || "Lorenzo";
   const [selectedActions, setSelectedActions] = useState<string[]>([]);
 
@@ -224,44 +225,71 @@ export default function DraftPage() {
 
   if (weekLoading || actionsLoading || draftsLoading || configLoading) {
     return (
-      <Layout>
-        <div className="space-y-4">
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Indietro
+          </Button>
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-16 w-full" />
           ))}
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (!activeWeek) {
     return (
-      <Layout>
-        <div className="text-center space-y-4">
-          <Card className="p-6">
-            <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="text-lg font-medium text-foreground mb-2">Nessuna settimana attiva</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              Inizia una nuova settimana per fare il draft delle azioni.
-            </p>
-            <Button
-              onClick={() => newWeekMutation.mutate()}
-              disabled={newWeekMutation.isPending}
-              data-testid="button-new-week"
-            >
-              Nuova Settimana
-            </Button>
-          </Card>
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Indietro
+          </Button>
+          <div className="text-center space-y-4">
+            <Card className="p-6">
+              <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+              <h2 className="text-lg font-medium text-foreground mb-2">Nessuna settimana attiva</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Inizia una nuova settimana per fare il draft delle azioni.
+              </p>
+              <Button
+                onClick={() => newWeekMutation.mutate()}
+                disabled={newWeekMutation.isPending}
+                data-testid="button-new-week"
+              >
+                Nuova Settimana
+              </Button>
+            </Card>
+          </div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   const grouped = groupedActions();
 
   return (
-    <Layout>
-      <div className="space-y-6">
+    <div className="min-h-screen bg-background p-4">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <Button
+          variant="ghost"
+          onClick={() => setLocation("/")}
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Indietro
+        </Button>
+        
         <div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">Draft Settimanale</h2>
           <p className="text-sm text-muted-foreground">
@@ -415,6 +443,6 @@ export default function DraftPage() {
           </Button>
         </div>
       </div>
-    </Layout>
+    </div>
   );
 }

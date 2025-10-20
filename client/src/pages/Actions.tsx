@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Lock } from "lucide-react";
+import { Lock, ArrowLeft } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Layout } from "@/components/Layout";
 import type { Action, CompletedAction, DraftedAction, Week } from "@shared/schema";
 
 interface ActionWithStatus extends Action {
@@ -19,6 +20,7 @@ interface ActionWithStatus extends Action {
 
 export default function ActionsPage() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const currentUser = localStorage.getItem("currentUser") || "Lorenzo";
 
   const { data: activeWeek, isLoading: weekLoading } = useQuery<Week>({
@@ -137,33 +139,60 @@ export default function ActionsPage() {
 
   if (weekLoading || actionsLoading) {
     return (
-      <Layout>
-        <div className="space-y-4">
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Indietro
+          </Button>
           {[1, 2, 3, 4, 5].map((i) => (
             <Skeleton key={i} className="h-16 w-full" />
           ))}
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (!activeWeek) {
     return (
-      <Layout>
-        <Card className="p-6 text-center">
-          <p className="text-muted-foreground">
-            Nessuna settimana attiva. Vai alla pagina Draft per iniziare una nuova settimana.
-          </p>
-        </Card>
-      </Layout>
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Indietro
+          </Button>
+          <Card className="p-6 text-center">
+            <p className="text-muted-foreground">
+              Nessuna settimana attiva. Vai alla pagina Draft per iniziare una nuova settimana.
+            </p>
+          </Card>
+        </div>
+      </div>
     );
   }
 
   const grouped = groupedActions();
 
   return (
-    <Layout>
-      <div className="space-y-6">
+    <div className="min-h-screen bg-background p-4">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <Button
+          variant="ghost"
+          onClick={() => setLocation("/")}
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Indietro
+        </Button>
+        
         <div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">Azioni Settimanali</h2>
           <p className="text-sm text-muted-foreground">
@@ -225,6 +254,6 @@ export default function ActionsPage() {
           </div>
         ))}
       </div>
-    </Layout>
+    </div>
   );
 }
