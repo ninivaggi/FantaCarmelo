@@ -1,0 +1,297 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import {
+  insertActionSchema,
+  insertWeekSchema,
+  insertDraftedActionSchema,
+  insertCompletedActionSchema,
+} from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Users
+  app.get("/api/users", async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/users/:name", async (req, res) => {
+    try {
+      const user = await storage.getUserByName(req.params.name);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Actions
+  app.get("/api/actions", async (req, res) => {
+    try {
+      const actions = await storage.getAllActions();
+      res.json(actions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/actions", async (req, res) => {
+    try {
+      const validatedData = insertActionSchema.parse(req.body);
+      const action = await storage.createAction(validatedData);
+      res.status(201).json(action);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/actions/:id", async (req, res) => {
+    try {
+      const validatedData = insertActionSchema.parse(req.body);
+      const action = await storage.updateAction(req.params.id, validatedData);
+      if (!action) {
+        return res.status(404).json({ message: "Action not found" });
+      }
+      res.json(action);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/actions/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteAction(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Action not found" });
+      }
+      res.status(204).send();
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Weeks
+  app.get("/api/weeks/active", async (req, res) => {
+    try {
+      const week = await storage.getActiveWeek();
+      if (!week) {
+        return res.status(404).json({ message: "No active week" });
+      }
+      res.json(week);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/weeks", async (req, res) => {
+    try {
+      const weeks = await storage.getAllWeeks();
+      res.json(weeks);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/weeks/new", async (req, res) => {
+    try {
+      // Deactivate all existing weeks
+      await storage.deactivateAllWeeks();
+
+      // Get the next week number
+      const allWeeks = await storage.getAllWeeks();
+      const weekNumber = allWeeks.length + 1;
+
+      // Create new week
+      const newWeek = await storage.createWeek({
+        weekNumber,
+        startDate: new Date().toISOString(),
+        isActive: true,
+      });
+
+      res.status(201).json(newWeek);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Drafted Actions
+  app.get("/api/drafts/:weekId", async (req, res) => {
+    try {
+      const drafts = await storage.getDraftedActionsByWeek(req.params.weekId);
+      res.json(drafts);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/drafts", async (req, res) => {
+    try {
+      const { weekId, actionIds } = req.body;
+      
+      if (!weekId || !Array.isArray(actionIds) || actionIds.length !== 5) {
+        return res.status(400).json({ message: "Must provide weekId and exactly 5 actionIds" });
+      }
+
+      // Get current user from request (in a real app, this would come from auth)
+      // For now, we'll use a header or query param
+      const userName = req.headers["x-user-name"] as string;
+      if (!userName) {
+        return res.status(400).json({ message: "User name required in x-user-name header" });
+      }
+
+      const user = await storage.getUserByName(userName);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if user already drafted for this week
+      const existingDrafts = await storage.getDraftedActionsByUserAndWeek(user.id, weekId);
+      if (existingDrafts.length > 0) {
+        return res.status(400).json({ message: "User has already drafted for this week" });
+      }
+
+      // Check if any actions are already drafted by the opponent
+      const allDrafts = await storage.getDraftedActionsByWeek(weekId);
+      const opponentActionIds = allDrafts
+        .filter((d) => d.userId !== user.id)
+        .map((d) => d.actionId);
+
+      const conflicts = actionIds.filter((actionId) => opponentActionIds.includes(actionId));
+      if (conflicts.length > 0) {
+        return res.status(400).json({ 
+          message: "Some actions are already drafted by opponent",
+          conflicts 
+        });
+      }
+
+      // Create all drafted actions
+      const createdDrafts = await Promise.all(
+        actionIds.map((actionId) =>
+          storage.createDraftedAction({
+            weekId,
+            userId: user.id,
+            actionId,
+          })
+        )
+      );
+
+      res.status(201).json(createdDrafts);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Completed Actions
+  app.get("/api/completed/:weekId", async (req, res) => {
+    try {
+      const completed = await storage.getCompletedActionsByWeek(req.params.weekId);
+      res.json(completed);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/completed", async (req, res) => {
+    try {
+      const { weekId, actionId } = req.body;
+
+      if (!weekId || !actionId) {
+        return res.status(400).json({ message: "Must provide weekId and actionId" });
+      }
+
+      const userName = req.headers["x-user-name"] as string;
+      if (!userName) {
+        return res.status(400).json({ message: "User name required in x-user-name header" });
+      }
+
+      const user = await storage.getUserByName(userName);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if user drafted this action
+      const userDrafts = await storage.getDraftedActionsByUserAndWeek(user.id, weekId);
+      const hasDrafted = userDrafts.some((d) => d.actionId === actionId);
+
+      if (!hasDrafted) {
+        return res.status(400).json({ message: "Cannot complete an action you didn't draft" });
+      }
+
+      // Check if already completed
+      const userCompleted = await storage.getCompletedActionsByUserAndWeek(user.id, weekId);
+      const alreadyCompleted = userCompleted.some((c) => c.actionId === actionId);
+
+      if (alreadyCompleted) {
+        return res.status(400).json({ message: "Action already completed" });
+      }
+
+      // Create completed action
+      const completed = await storage.createCompletedAction({
+        weekId,
+        userId: user.id,
+        actionId,
+      });
+
+      res.status(201).json(completed);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Scores
+  app.get("/api/scores/:weekId", async (req, res) => {
+    try {
+      const { weekId } = req.params;
+      const users = await storage.getAllUsers();
+      const allCompleted = await storage.getCompletedActionsByWeek(weekId);
+      const allWeeks = await storage.getAllWeeks();
+
+      const scores = await Promise.all(
+        users.map(async (user) => {
+          // Weekly score
+          const weekCompleted = allCompleted.filter((c) => c.userId === user.id);
+          const weeklyPoints = await Promise.all(
+            weekCompleted.map(async (c) => {
+              const action = await storage.getAction(c.actionId);
+              return action?.points || 0;
+            })
+          );
+          const weeklyScore = weeklyPoints.reduce((sum, p) => sum + p, 0);
+
+          // Total score across all weeks
+          let totalScore = 0;
+          for (const week of allWeeks) {
+            const weekCompletedActions = await storage.getCompletedActionsByUserAndWeek(user.id, week.id);
+            const weekPoints = await Promise.all(
+              weekCompletedActions.map(async (c) => {
+                const action = await storage.getAction(c.actionId);
+                return action?.points || 0;
+              })
+            );
+            totalScore += weekPoints.reduce((sum, p) => sum + p, 0);
+          }
+
+          return {
+            userId: user.id,
+            userName: user.name,
+            weeklyScore,
+            totalScore,
+          };
+        })
+      );
+
+      res.json(scores);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

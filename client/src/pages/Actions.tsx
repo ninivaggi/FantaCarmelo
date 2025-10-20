@@ -1,0 +1,230 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Lock } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Layout } from "@/components/Layout";
+import type { Action, CompletedAction, DraftedAction, Week } from "@shared/schema";
+
+interface ActionWithStatus extends Action {
+  isCompleted: boolean;
+  isDrafted: boolean;
+  isDraftedByOpponent: boolean;
+  canComplete: boolean;
+}
+
+export default function ActionsPage() {
+  const { toast } = useToast();
+  const currentUser = localStorage.getItem("currentUser") || "Lorenzo";
+
+  const { data: activeWeek, isLoading: weekLoading } = useQuery<Week>({
+    queryKey: ["/api/weeks/active"],
+  });
+
+  const { data: actions, isLoading: actionsLoading } = useQuery<Action[]>({
+    queryKey: ["/api/actions"],
+  });
+
+  const { data: completedActions } = useQuery<CompletedAction[]>({
+    queryKey: ["/api/completed", activeWeek?.id],
+    enabled: !!activeWeek,
+  });
+
+  const { data: draftedActions } = useQuery<DraftedAction[]>({
+    queryKey: ["/api/drafts", activeWeek?.id],
+    enabled: !!activeWeek,
+  });
+
+  const { data: users } = useQuery<Array<{ id: string; name: string }>>({
+    queryKey: ["/api/users"],
+  });
+
+  const currentUserId = users?.find((u) => u.name === currentUser)?.id;
+
+  const completeMutation = useMutation({
+    mutationFn: async (actionId: string) => {
+      return apiRequest("POST", "/api/completed", {
+        weekId: activeWeek!.id,
+        actionId,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/completed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/scores"] });
+      toast({
+        title: "Azione completata!",
+        description: "Il punteggio è stato aggiornato.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const getActionsWithStatus = (): ActionWithStatus[] => {
+    if (!actions || !activeWeek) return [];
+
+    return actions.map((action) => {
+      const isCompleted = completedActions?.some(
+        (ca) => ca.actionId === action.id && ca.userId === currentUserId
+      ) || false;
+
+      const isDrafted = draftedActions?.some(
+        (da) => da.actionId === action.id && da.userId === currentUserId
+      ) || false;
+
+      const isDraftedByOpponent = draftedActions?.some(
+        (da) => da.actionId === action.id && da.userId !== currentUserId
+      ) || false;
+
+      return {
+        ...action,
+        isCompleted,
+        isDrafted,
+        isDraftedByOpponent,
+        canComplete: isDrafted && !isCompleted,
+      };
+    });
+  };
+
+  const groupedActions = () => {
+    const actionsWithStatus = getActionsWithStatus();
+    return {
+      1: actionsWithStatus.filter((a) => a.points === 1),
+      2: actionsWithStatus.filter((a) => a.points === 2),
+      3: actionsWithStatus.filter((a) => a.points === 3),
+      5: actionsWithStatus.filter((a) => a.points === 5),
+    };
+  };
+
+  const getPointColor = (points: number) => {
+    switch (points) {
+      case 1:
+        return "border-l-primary";
+      case 2:
+        return "border-l-secondary";
+      case 3:
+        return "border-l-chart-3";
+      case 5:
+        return "border-l-accent";
+      default:
+        return "border-l-muted";
+    }
+  };
+
+  const getPointBadgeColor = (points: number) => {
+    switch (points) {
+      case 1:
+        return "bg-primary text-primary-foreground";
+      case 2:
+        return "bg-secondary text-secondary-foreground";
+      case 3:
+        return "bg-chart-3 text-white";
+      case 5:
+        return "bg-accent text-accent-foreground";
+      default:
+        return "";
+    }
+  };
+
+  if (weekLoading || actionsLoading) {
+    return (
+      <Layout>
+        <div className="space-y-4">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!activeWeek) {
+    return (
+      <Layout>
+        <Card className="p-6 text-center">
+          <p className="text-muted-foreground">
+            Nessuna settimana attiva. Vai alla pagina Draft per iniziare una nuova settimana.
+          </p>
+        </Card>
+      </Layout>
+    );
+  }
+
+  const grouped = groupedActions();
+
+  return (
+    <Layout>
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-semibold text-foreground mb-2">Azioni Settimanali</h2>
+          <p className="text-sm text-muted-foreground">
+            Settimana {activeWeek.weekNumber} • Seleziona le azioni completate da Carmelo
+          </p>
+        </div>
+
+        {Object.entries(grouped).map(([points, actions]) => (
+          <div key={points} className="space-y-2">
+            <h3 className="text-lg font-medium text-foreground">
+              Azioni +{points} {points === "5" && "⭐ SPECIAL"}
+            </h3>
+            <div className="space-y-2">
+              {actions.map((action) => (
+                <Card
+                  key={action.id}
+                  className={`border-l-4 ${getPointColor(action.points)} transition-all duration-200 ${
+                    action.isCompleted ? "bg-muted/30" : ""
+                  } ${!action.canComplete && !action.isCompleted ? "opacity-50" : ""}`}
+                  data-testid={`action-${action.id}`}
+                >
+                  <div className="p-4 flex items-center gap-4 min-h-16">
+                    <div className="flex-shrink-0">
+                      {action.canComplete || action.isCompleted ? (
+                        <Checkbox
+                          checked={action.isCompleted}
+                          onCheckedChange={() => {
+                            if (!action.isCompleted) {
+                              completeMutation.mutate(action.id);
+                            }
+                          }}
+                          disabled={action.isCompleted || completeMutation.isPending}
+                          data-testid={`checkbox-action-${action.id}`}
+                        />
+                      ) : (
+                        <Lock className="w-5 h-5 text-muted-foreground" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-base text-foreground">{action.name}</p>
+                      {action.isDraftedByOpponent && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Scelta dall'avversario
+                        </p>
+                      )}
+                      {!action.isDrafted && !action.isDraftedByOpponent && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Non scelta nel draft
+                        </p>
+                      )}
+                    </div>
+                    <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
+                      +{action.points}
+                    </Badge>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Layout>
+  );
+}
