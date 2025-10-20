@@ -425,19 +425,12 @@ export default function Home() {
                         data-testid={`dialog-action-${action.id}`}
                       >
                         <div className="flex items-center gap-4">
-                          <div className="flex items-center gap-2">
-                            {action.isSelected ? (
-                              <CheckCircle2 className="w-5 h-5 text-primary" />
-                            ) : (
-                              <Circle className="w-5 h-5 text-muted-foreground" />
-                            )}
-                            <Checkbox
-                              checked={action.isSelected}
-                              disabled={!action.canSelectMore && !action.isSelected}
-                              onCheckedChange={() => toggleAction(action.id)}
-                              data-testid={`dialog-checkbox-${action.id}`}
-                            />
-                          </div>
+                          <Checkbox
+                            checked={action.isSelected}
+                            disabled={!action.canSelectMore && !action.isSelected}
+                            onCheckedChange={() => toggleAction(action.id)}
+                            data-testid={`dialog-checkbox-${action.id}`}
+                          />
                           <div className="flex-1">
                             <p className="font-medium text-foreground">{action.name}</p>
                           </div>
