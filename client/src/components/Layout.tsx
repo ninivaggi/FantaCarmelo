@@ -27,13 +27,19 @@ export function Layout({ children }: LayoutProps) {
     document.documentElement.classList.toggle("dark", newTheme === "dark");
   };
 
-  const navItems = [
+  const allNavItems = [
     { path: "/", icon: Home, label: "Home" },
     { path: "/actions", icon: CheckSquare, label: "Azioni" },
     { path: "/draft", icon: Calendar, label: "Draft" },
     { path: "/leaderboard", icon: Trophy, label: "Classifica" },
     { path: "/admin", icon: Settings, label: "Admin" },
   ];
+
+  // Lorenzo e Stefano vedono solo Home, Azioni e Draft
+  const isLimitedUser = currentUser === "Lorenzo" || currentUser === "Stefano";
+  const navItems = isLimitedUser 
+    ? allNavItems.filter(item => ["/", "/actions", "/draft"].includes(item.path))
+    : allNavItems;
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
@@ -67,7 +73,7 @@ export function Layout({ children }: LayoutProps) {
       {/* Bottom Navigation - Mobile */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
         <div className="flex items-center justify-around h-16 px-2">
-          {navItems.slice(0, 4).map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location === item.path;
             return (
