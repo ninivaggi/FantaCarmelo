@@ -1,0 +1,101 @@
+Crea un'app web completa chiamata "Fanta Carmelo" utilizzando **React + Node.js + Express + SQLite**.  
+L'app deve essere multiutente e accessibile contemporaneamente da più dispositivi (me e il mio amico possiamo usarla insieme da smartphone).  
+
+Funzionalità richieste:
+
+1. **Home page**
+   - Mostra il titolo “Fanta Carmelo” e due pulsanti: “Accedi come Lorenzo” e “Accedi come [Nome amico]”.
+   - Dopo aver scelto il proprio nome, l’utente viene portato nella pagina delle azioni settimanali.
+
+2. **Gestione azioni**
+   - Mostra una lista di tutte le azioni con nome e punteggio (+1, +2, +3, +5).
+   - Ogni azione deve poter essere selezionata (“spuntata”) da ciascun utente se Carmelo l’ha effettivamente fatta durante la settimana.
+   - Quando un utente spunta un’azione, il suo punteggio personale aumenta in base al valore dell’azione.
+   - Ogni azione può essere selezionata **una sola volta per settimana per utente**.
+
+3. **Draft settimanale**
+   - Ogni sabato o manualmente con un pulsante “Nuova settimana”, ciascun utente sceglie N azioni (es. 5) dalla lista come proprie previsioni settimanali.
+   - Un’azione scelta da un utente non può essere scelta anche dall’altro nella stessa settimana.
+   - Le azioni scelte si salvano nel database per la settimana corrente.
+
+4. **Punteggio**
+   - Mostra in tempo reale la classifica settimanale (Lorenzo vs [Nome amico]).
+   - Ogni azione spuntata aggiorna i punteggi automaticamente.
+   - Possibilità di vedere anche la classifica totale “stagionale”.
+
+5. **Gestione lista azioni**
+   - L’elenco delle azioni deve poter essere modificato (aggiungere, eliminare o cambiare punteggi).
+   - Le azioni predefinite sono queste:
+
+     AZIONE +1
+     - mal di culo da sgabello
+     - beve un bicchiere d’acqua
+     - doveva andare in palestra
+     - critica il profeta
+     - ti mostra o commenta il profilo di una figa
+     - beve almeno 3 monster
+     - mangia l’arrabbiata ai gamberetti
+     - arriva tardi (post 10:00)
+     - parla di email sponsor
+     - ha mal di testa
+     - si taglia i capelli 
+     - beve caffè 
+     - esce con una figa
+     - si lamenta di uno dei suoi fanta
+
+     AZIONE +2
+     - bave caffé mai 
+     - beve monster tutti i giorni
+     - viene in ufficio tutti i giorni !!!
+     - mangia frutta o verdura
+     - è andato o va allo stadio
+     - è andato o va al lago
+     - mal di pancia/stomaco
+     - arriva un pacco in ufficio
+     - fa serata con quelli della Zeta
+     - “Vi devo raccontare”
+     - Call con Guglielmo
+     - Rimane in bagno per più di 20 minuti
+     - Cazziatone da Fede
+     - parla del viaggio in giappone
+
+     AZIONE +3
+     - beve monster mai
+     - mangia una banana
+     - non ordina da mangiare
+     - dice che deve sistemare la saletta
+     - dimentica qualcosa in ufficio
+     - esce con una nuova figa
+     - va a trovare o fanno visita parenti
+     - prende Lore tutta la settimana
+     - torna a usare il poggia polso in ufficio
+     - è andato in palestra
+     - “Guadagnerei di meno senza FantaLab”
+     - beve caffè tutti i giorni 
+     - aveva la febbre
+     - dice che si segna una task per una cazzata
+     - va a vedere il como
+     - si dimentica le chiavi dell’ufficio
+
+     AZIONI SPECIAL (+5)
+     - va in chiesa
+     - formiche in casa
+     - litiga con un creator
+     - Si riporta a casa la cassetta degli attrezzi
+     - problemi con l’auto
+     - va a vedere la juve
+     - conduce Calcio Franco
+     - scopa
+
+6. **Database (SQLite)**
+   - Tabelle: `utenti`, `azioni`, `azioni_scelte`, `azioni_compiute`, `settimane`.
+   - I dati devono restare salvati tra i riavvii dell’app.
+
+7. **UI**
+   - Stile semplice ma moderno (usa Tailwind CSS o Material UI).
+   - Deve essere responsiva per l’uso da smartphone.
+
+8. **Hosting locale**
+   - L’app deve essere avviabile e accessibile via browser da due telefoni contemporaneamente (collegati alla stessa sessione Replit).
+
+Scrivi tutto il codice necessario (frontend + backend) in un unico progetto funzionante.
