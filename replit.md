@@ -38,13 +38,15 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 5. **Admin (/admin)**: Manage actions (add, edit, delete, change points) and configure weekly draft limits
 
 ### Key Features
-- Weekly draft system where each user selects 5 actions
+- Weekly draft system with configurable limits per action category
+- Admin panel to set how many actions of each point value can be drafted
 - Mutual exclusion: if one user drafts an action, the other cannot
 - Point tracking: actions worth +1, +2, +3, or +5 points
 - Real-time scoring updates
-- Mobile-first responsive design
+- Fully responsive design for mobile and desktop
 - Dark mode support
 - 50+ predefined actions across 4 point categories
+- Admin mode for managing actions and weekly configurations
 
 ### Color Scheme
 - Primary (Blue): Headers, active states - hsl(212 100% 47%)
@@ -67,12 +69,14 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 
 ## Development Notes
 - Storage interface uses in-memory storage (MemStorage) as per requirements
-- Users are identified by name ("Lorenzo", "Amico") without authentication
+- Users are identified by name ("Lorenzo", "Stefano", "Admin") without authentication
 - Current user stored in localStorage
 - Theme preference (light/dark) stored in localStorage
 - All API routes prefixed with /api
 - Uses TanStack Query for data fetching and caching
 - Optimistic UI updates for better perceived performance
+- Admin can configure weekly draft limits (actions per category)
+- Draft page enforces limits based on admin configuration
 
 ## Next Steps
 1. Implement backend API routes and storage interface
