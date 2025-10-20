@@ -291,28 +291,36 @@ export default function AdminPage() {
 
         <Tabs defaultValue={tabFromUrl} className="w-full">
           <TabsContent value="config" className="space-y-6">
+            <h2 className="text-2xl font-bold text-foreground">Gestione Draft</h2>
+
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="text-sm font-medium text-muted-foreground">
+                {activeWeek ? (
+                  <span data-testid="text-week-status">Settimana {activeWeek.weekNumber} attiva</span>
+                ) : (
+                  <span data-testid="text-week-status">Settimana appena conclusa</span>
+                )}
+              </div>
+              
+              <Button
+                variant={activeWeek ? "destructive" : "default"}
+                onClick={() => activeWeek ? endWeekMutation.mutate() : newWeekMutation.mutate()}
+                disabled={newWeekMutation.isPending || endWeekMutation.isPending}
+                data-testid={activeWeek ? "button-end-week" : "button-create-week-admin"}
+              >
+                {activeWeek ? "Concludi Settimana" : "Inizia Nuova Settimana"}
+              </Button>
+            </div>
+
             <Card className="p-6">
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-medium text-foreground mb-2">
                     Limiti Draft Settimanale
                   </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
+                  <p className="text-sm text-muted-foreground">
                     Imposta il numero di azioni che ogni giocatore può scegliere per categoria
                   </p>
-
-                  {activeWeek && (
-                    <div className="mb-4 p-3 bg-muted rounded-md">
-                      <p className="text-sm font-medium">
-                        Settimana {activeWeek.weekNumber} attiva
-                      </p>
-                      {weeklyConfig && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Configurazione attuale: {weeklyConfig.actions1} azioni +1, {weeklyConfig.actions2} azioni +2, {weeklyConfig.actions3} azioni +3, {weeklyConfig.actionsSpecial} azioni special
-                        </p>
-                      )}
-                    </div>
-                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -365,37 +373,17 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t">
-                  {!activeWeek ? (
-                    <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-md">
-                      <p className="text-sm font-medium text-foreground mb-2">
-                        Nessuna settimana attiva
-                      </p>
-                      <p className="text-xs text-muted-foreground mb-3">
-                        Crea una nuova settimana per poter configurare i limiti del draft.
-                      </p>
-                      <Button
-                        size="sm"
-                        onClick={() => newWeekMutation.mutate()}
-                        disabled={newWeekMutation.isPending}
-                        data-testid="button-create-week-admin"
-                      >
-                        Crea Nuova Settimana
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex justify-end">
-                      <Button
-                        variant="destructive"
-                        onClick={() => endWeekMutation.mutate()}
-                        disabled={endWeekMutation.isPending}
-                        data-testid="button-end-week"
-                      >
-                        Concludi Settimana
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                {activeWeek && (
+                  <div className="pt-4 border-t flex justify-end">
+                    <Button
+                      onClick={handleSaveConfig}
+                      disabled={saveConfigMutation.isPending || !activeWeek}
+                      data-testid="button-save-config"
+                    >
+                      {saveConfigMutation.isPending ? "Salvataggio..." : "Salva Configurazione"}
+                    </Button>
+                  </div>
+                )}
               </div>
             </Card>
           </TabsContent>
