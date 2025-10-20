@@ -38,7 +38,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60 md:pl-64">
+      <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60 md:ml-64">
         <div className="max-w-4xl mx-auto md:max-w-none md:mx-0 flex h-14 items-center justify-between px-4">
           <div>
             <h1 className="text-lg font-semibold text-foreground">Fanta Carmelo</h1>
@@ -90,7 +90,7 @@ export function Layout({ children }: LayoutProps) {
       </nav>
 
       {/* Side Navigation - Desktop */}
-      <nav className="hidden md:block fixed left-0 top-14 bottom-0 w-64 border-r bg-card p-4">
+      <nav className="hidden md:block fixed left-0 top-0 bottom-0 w-64 border-r bg-card p-4 z-50">
         <div className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon;
