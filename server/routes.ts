@@ -120,6 +120,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/weeks/end", async (req, res) => {
+    try {
+      // Deactivate all existing weeks
+      await storage.deactivateAllWeeks();
+      res.status(200).json({ message: "Week ended successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Drafted Actions
   app.get("/api/drafts/:weekId", async (req, res) => {
     try {

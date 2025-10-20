@@ -20,21 +20,21 @@ export default function Home() {
             <Button
               variant="outline"
               className="h-20 flex flex-col gap-2"
-              onClick={() => setLocation("/leaderboard")}
-              data-testid="button-go-to-leaderboard"
+              onClick={() => setLocation("/admin?tab=config")}
+              data-testid="button-go-to-config"
             >
-              <Trophy className="w-6 h-6" />
-              <span>Classifica</span>
+              <Settings2 className="w-6 h-6" />
+              <span>Gestione Draft</span>
             </Button>
             
             <Button
               variant="outline"
               className="h-20 flex flex-col gap-2"
-              onClick={() => setLocation("/admin?tab=config")}
-              data-testid="button-go-to-config"
+              onClick={() => setLocation("/leaderboard")}
+              data-testid="button-go-to-leaderboard"
             >
-              <Settings2 className="w-6 h-6" />
-              <span>Configurazione</span>
+              <Trophy className="w-6 h-6" />
+              <span>Classifica</span>
             </Button>
             
             <Button

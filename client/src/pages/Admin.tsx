@@ -51,8 +51,23 @@ export default function AdminPage() {
     queryKey: ["/api/actions"],
   });
 
-  const { data: activeWeek } = useQuery<Week>({
+  const { data: activeWeek } = useQuery<Week | null>({
     queryKey: ["/api/weeks/active"],
+    retry: false,
+    queryFn: async () => {
+      try {
+        const response = await fetch("/api/weeks/active");
+        if (response.status === 404) {
+          return null;
+        }
+        if (!response.ok) {
+          throw new Error("Failed to fetch active week");
+        }
+        return response.json();
+      } catch (error) {
+        return null;
+      }
+    },
   });
 
   const { data: weeklyConfig } = useQuery<WeeklyConfig>({
@@ -138,6 +153,21 @@ export default function AdminPage() {
       toast({
         title: "Nuova settimana creata!",
         description: "Ora puoi configurare i limiti del draft.",
+      });
+    },
+  });
+
+  const endWeekMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/weeks/end", {});
+    },
+    onSuccess: async () => {
+      queryClient.setQueryData(["/api/weeks/active"], null);
+      await queryClient.invalidateQueries({ queryKey: ["/api/weeks"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/weeks/active"] });
+      toast({
+        title: "Settimana conclusa!",
+        description: "La settimana è stata chiusa con successo.",
       });
     },
   });
@@ -335,8 +365,8 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {!activeWeek && (
-                  <div className="pt-4 border-t">
+                <div className="pt-4 border-t">
+                  {!activeWeek ? (
                     <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-md">
                       <p className="text-sm font-medium text-foreground mb-2">
                         Nessuna settimana attiva
@@ -353,8 +383,19 @@ export default function AdminPage() {
                         Crea Nuova Settimana
                       </Button>
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="flex justify-end">
+                      <Button
+                        variant="destructive"
+                        onClick={() => endWeekMutation.mutate()}
+                        disabled={endWeekMutation.isPending}
+                        data-testid="button-end-week"
+                      >
+                        Concludi Settimana
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
             </Card>
           </TabsContent>
