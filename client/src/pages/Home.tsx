@@ -17,42 +17,41 @@ export default function Home() {
         <div className="text-center space-y-6">
           <h1 className="text-4xl font-bold text-foreground">Fanta Carmelo</h1>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+          <div className="grid grid-cols-3 gap-2 md:gap-4 max-w-3xl mx-auto">
             <Button
               variant="outline"
-              className="h-20 flex flex-col gap-2"
+              className="h-20 flex flex-col gap-1 md:gap-2 px-2 md:px-4"
               onClick={() => setLocation("/admin?tab=config")}
               data-testid="button-go-to-config"
             >
-              <Settings2 className="w-6 h-6" />
-              <span>Gestione Draft</span>
+              <Settings2 className="w-5 h-5 md:w-6 md:h-6" />
+              <span className="text-xs md:text-base">Gestione Draft</span>
             </Button>
             
             <Button
               variant="outline"
-              className="h-20 flex flex-col gap-2"
+              className="h-20 flex flex-col gap-1 md:gap-2 px-2 md:px-4"
               onClick={() => setLocation("/leaderboard")}
               data-testid="button-go-to-leaderboard"
             >
-              <Trophy className="w-6 h-6" />
-              <span>Classifica</span>
+              <Trophy className="w-5 h-5 md:w-6 md:h-6" />
+              <span className="text-xs md:text-base">Classifica</span>
             </Button>
             
             <Button
               variant="outline"
-              className="h-20 flex flex-col gap-2"
+              className="h-20 flex flex-col gap-1 md:gap-2 px-2 md:px-4"
               onClick={() => setLocation("/admin?tab=actions")}
               data-testid="button-go-to-manage-actions"
             >
-              <ListChecks className="w-6 h-6" />
-              <span className="text-sm">Gestione Azioni</span>
+              <ListChecks className="w-5 h-5 md:w-6 md:h-6" />
+              <span className="text-xs md:text-base">Gestione Azioni</span>
             </Button>
           </div>
         </div>
 
         <div className="pt-8 border-t">
-          <p className="text-center text-muted-foreground mb-4">Scegli il tuo giocatore</p>
-          <div className="flex flex-col md:flex-row gap-4 items-stretch max-w-2xl mx-auto">
+          <div className="flex flex-row gap-4 items-stretch max-w-2xl mx-auto">
             <Card
               className="flex-1 min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-blue-500"
               data-testid="button-select-lorenzo"
