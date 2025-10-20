@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { User, Shield } from "lucide-react";
+import { User, Shield, Trophy } from "lucide-react";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -64,6 +64,18 @@ export default function Home() {
               <h2 className="text-lg font-medium text-foreground">Admin</h2>
             </div>
           </Card>
+        </div>
+
+        <div className="mt-8 pt-8 border-t">
+          <Button
+            className="w-full"
+            variant="outline"
+            onClick={() => setLocation("/leaderboard")}
+            data-testid="button-go-to-leaderboard"
+          >
+            <Trophy className="w-4 h-4 mr-2" />
+            Vai alla Classifica
+          </Button>
         </div>
       </div>
     </div>

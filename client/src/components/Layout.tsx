@@ -32,7 +32,7 @@ export function Layout({ children }: LayoutProps) {
     { path: "/actions", icon: CheckSquare, label: "Azioni" },
     { path: "/draft", icon: Calendar, label: "Draft" },
     { path: "/leaderboard", icon: Trophy, label: "Classifica" },
-    { path: "/admin", icon: Settings, label: "Admin" },
+    { path: "/admin", icon: Settings, label: "Gestione" },
   ];
 
   // Lorenzo e Stefano vedono solo Home, Azioni e Draft
