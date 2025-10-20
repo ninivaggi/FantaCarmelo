@@ -21,11 +21,12 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Layout } from "@/components/Layout";
-import { Plus, Trash2, Edit2 } from "lucide-react";
-import type { Action } from "@shared/schema";
+import { Plus, Trash2, Edit2, Settings2 } from "lucide-react";
+import type { Action, Week, WeeklyConfig } from "@shared/schema";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -36,8 +37,22 @@ export default function AdminPage() {
   const [newActionName, setNewActionName] = useState("");
   const [newActionPoints, setNewActionPoints] = useState<string>("1");
 
-  const { data: actions, isLoading } = useQuery<Action[]>({
+  const [config1, setConfig1] = useState<string>("2");
+  const [config2, setConfig2] = useState<string>("2");
+  const [config3, setConfig3] = useState<string>("1");
+  const [configSpecial, setConfigSpecial] = useState<string>("0");
+
+  const { data: actions, isLoading: actionsLoading } = useQuery<Action[]>({
     queryKey: ["/api/actions"],
+  });
+
+  const { data: activeWeek } = useQuery<Week>({
+    queryKey: ["/api/weeks/active"],
+  });
+
+  const { data: weeklyConfig } = useQuery<WeeklyConfig>({
+    queryKey: ["/api/config", activeWeek?.id],
+    enabled: !!activeWeek,
   });
 
   const addMutation = useMutation({
@@ -89,9 +104,27 @@ export default function AdminPage() {
     },
   });
 
+  const saveConfigMutation = useMutation({
+    mutationFn: async (data: {
+      weekId: string;
+      actions1: number;
+      actions2: number;
+      actions3: number;
+      actionsSpecial: number;
+    }) => {
+      return apiRequest("POST", "/api/config", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/config"] });
+      toast({
+        title: "Configurazione salvata!",
+        description: "Le impostazioni della settimana sono state aggiornate.",
+      });
+    },
+  });
+
   const handleAdd = () => {
     if (newActionName.trim()) {
-      console.log("Adding action:", { name: newActionName.trim(), points: parseInt(newActionPoints), rawPoints: newActionPoints });
       addMutation.mutate({
         name: newActionName.trim(),
         points: parseInt(newActionPoints),
@@ -113,6 +146,25 @@ export default function AdminPage() {
     if (selectedAction) {
       deleteMutation.mutate(selectedAction.id);
     }
+  };
+
+  const handleSaveConfig = () => {
+    if (!activeWeek) {
+      toast({
+        title: "Errore",
+        description: "Nessuna settimana attiva. Crea una settimana dalla pagina Draft.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    saveConfigMutation.mutate({
+      weekId: activeWeek.id,
+      actions1: parseInt(config1),
+      actions2: parseInt(config2),
+      actions3: parseInt(config3),
+      actionsSpecial: parseInt(configSpecial),
+    });
   };
 
   const openEditDialog = (action: Action) => {
@@ -152,7 +204,7 @@ export default function AdminPage() {
     }
   };
 
-  if (isLoading) {
+  if (actionsLoading) {
     return (
       <Layout>
         <div className="space-y-4">
@@ -165,69 +217,185 @@ export default function AdminPage() {
   }
 
   const grouped = groupedActions();
+  const totalConfig =
+    parseInt(config1) + parseInt(config2) + parseInt(config3) + parseInt(configSpecial);
 
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold text-foreground mb-2">Gestione Azioni</h2>
-            <p className="text-sm text-muted-foreground">
-              Aggiungi, modifica o elimina azioni
-            </p>
-          </div>
-          <Button
-            onClick={() => {
-              setNewActionName("");
-              setNewActionPoints("1");
-              setShowAddDialog(true);
-            }}
-            data-testid="button-add-action"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Nuova Azione
-          </Button>
+        <div>
+          <h2 className="text-2xl font-semibold text-foreground mb-2">Pannello Admin</h2>
+          <p className="text-sm text-muted-foreground">
+            Gestisci azioni e configurazione settimanale
+          </p>
         </div>
 
-        {Object.entries(grouped).map(([points, actions]) => (
-          <div key={points} className="space-y-2">
-            <h3 className="text-lg font-medium text-foreground">
-              Azioni +{points} {points === "5" && "⭐ SPECIAL"}
-            </h3>
-            <div className="space-y-2">
-              {actions.map((action: Action) => (
-                <Card key={action.id} className="p-4">
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-base text-foreground">{action.name}</p>
+        <Tabs defaultValue="config" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="config" data-testid="tab-config">
+              <Settings2 className="w-4 h-4 mr-2" />
+              Configurazione
+            </TabsTrigger>
+            <TabsTrigger value="actions" data-testid="tab-actions">
+              Gestione Azioni
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="config" className="space-y-6 mt-6">
+            <Card className="p-6">
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-medium text-foreground mb-2">
+                    Limiti Draft Settimanale
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Imposta il numero di azioni che ogni giocatore può scegliere per categoria
+                  </p>
+
+                  {activeWeek && (
+                    <div className="mb-4 p-3 bg-muted rounded-md">
+                      <p className="text-sm font-medium">
+                        Settimana {activeWeek.weekNumber} attiva
+                      </p>
+                      {weeklyConfig && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Configurazione attuale: {weeklyConfig.actions1} azioni +1, {weeklyConfig.actions2} azioni +2, {weeklyConfig.actions3} azioni +3, {weeklyConfig.actionsSpecial} azioni special
+                        </p>
+                      )}
                     </div>
-                    <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
-                      +{action.points}
-                    </Badge>
-                    <div className="flex gap-2">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => openEditDialog(action)}
-                        data-testid={`button-edit-${action.id}`}
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => openDeleteDialog(action)}
-                        data-testid={`button-delete-${action.id}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="config-1">Azioni da 1 punto</Label>
+                    <Input
+                      id="config-1"
+                      type="number"
+                      min="0"
+                      value={config1}
+                      onChange={(e) => setConfig1(e.target.value)}
+                      data-testid="input-config-1"
+                    />
                   </div>
-                </Card>
-              ))}
+
+                  <div className="space-y-2">
+                    <Label htmlFor="config-2">Azioni da 2 punti</Label>
+                    <Input
+                      id="config-2"
+                      type="number"
+                      min="0"
+                      value={config2}
+                      onChange={(e) => setConfig2(e.target.value)}
+                      data-testid="input-config-2"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="config-3">Azioni da 3 punti</Label>
+                    <Input
+                      id="config-3"
+                      type="number"
+                      min="0"
+                      value={config3}
+                      onChange={(e) => setConfig3(e.target.value)}
+                      data-testid="input-config-3"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="config-special">Azioni Special (+5)</Label>
+                    <Input
+                      id="config-special"
+                      type="number"
+                      min="0"
+                      value={configSpecial}
+                      onChange={(e) => setConfigSpecial(e.target.value)}
+                      data-testid="input-config-special"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      Totale azioni per giocatore: {totalConfig}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Ogni giocatore potrà scegliere fino a {totalConfig} azioni seguendo questi limiti
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleSaveConfig}
+                    disabled={saveConfigMutation.isPending || !activeWeek}
+                    data-testid="button-save-config"
+                  >
+                    Salva Impostazioni
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="actions" className="space-y-6 mt-6">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                Gestisci le azioni disponibili nel gioco
+              </p>
+              <Button
+                onClick={() => {
+                  setNewActionName("");
+                  setNewActionPoints("1");
+                  setShowAddDialog(true);
+                }}
+                data-testid="button-add-action"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Nuova Azione
+              </Button>
             </div>
-          </div>
-        ))}
+
+            {Object.entries(grouped).map(([points, actions]) => (
+              <div key={points} className="space-y-2">
+                <h3 className="text-lg font-medium text-foreground">
+                  Azioni +{points} {points === "5" && "⭐ SPECIAL"}
+                </h3>
+                <div className="space-y-2">
+                  {actions.map((action) => (
+                    <Card key={action.id} className="p-4">
+                      <div className="flex items-center gap-4">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-base text-foreground">{action.name}</p>
+                        </div>
+                        <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
+                          +{action.points}
+                        </Badge>
+                        <div className="flex gap-2">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => openEditDialog(action)}
+                            data-testid={`button-edit-${action.id}`}
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => openDeleteDialog(action)}
+                            data-testid={`button-delete-${action.id}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </TabsContent>
+        </Tabs>
       </div>
 
       {/* Add Dialog */}
