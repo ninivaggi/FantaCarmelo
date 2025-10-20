@@ -39,7 +39,7 @@ export function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       {/* Top Header */}
       <header className="sticky top-0 z-40 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-        <div className="container max-w-4xl mx-auto flex h-14 items-center justify-between px-4">
+        <div className="container max-w-4xl mx-auto md:mx-0 md:ml-64 flex h-14 items-center justify-between px-4">
           <div>
             <h1 className="text-lg font-semibold text-foreground">Fanta Carmelo</h1>
             <p className="text-xs text-muted-foreground">{currentUser}</p>
@@ -60,7 +60,7 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="container max-w-4xl mx-auto p-4 md:p-6 md:py-8">
+      <main className="container max-w-4xl mx-auto md:mx-0 md:ml-64 p-4 md:p-6 md:py-8">
         {children}
       </main>
 
@@ -111,14 +111,6 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </nav>
 
-      {/* Desktop Content Offset */}
-      <style>{`
-        @media (min-width: 768px) {
-          main {
-            margin-left: 16rem;
-          }
-        }
-      `}</style>
     </div>
   );
 }
