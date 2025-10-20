@@ -1,15 +1,336 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { User, Trophy, Settings2, ListChecks } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { User, Trophy, Settings2, ListChecks, Plus, CheckCircle2, Circle, Lock } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { Action, DraftedAction, Week, WeeklyConfig } from "@shared/schema";
+
+interface TotalScoreData {
+  userId: string;
+  userName: string;
+  totalScore: number;
+}
+
+interface WeeklyScoreData {
+  userId: string;
+  userName: string;
+  weeklyScore: number;
+  totalScore: number;
+}
+
+interface ActionWithDraftStatus extends Action {
+  isSelected: boolean;
+  isSelectedByOpponent: boolean;
+  canSelectMore: boolean;
+}
 
 export default function Home() {
+  const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const [openDialog, setOpenDialog] = useState<string | null>(null);
+  const [selectedActions, setSelectedActions] = useState<string[]>([]);
 
-  const selectUser = (userName: string) => {
-    localStorage.setItem("currentUser", userName);
-    setLocation(`/user/${userName}`);
+  const { data: activeWeek } = useQuery<Week | null>({
+    queryKey: ["/api/weeks/active"],
+    retry: false,
+    queryFn: async () => {
+      try {
+        const response = await fetch("/api/weeks/active");
+        if (response.status === 404) {
+          return null;
+        }
+        if (!response.ok) {
+          throw new Error("Failed to fetch active week");
+        }
+        return response.json();
+      } catch (error) {
+        return null;
+      }
+    },
+  });
+
+  const { data: totalScores } = useQuery<TotalScoreData[]>({
+    queryKey: ["/api/scores/total"],
+  });
+
+  const { data: weeklyScores } = useQuery<WeeklyScoreData[]>({
+    queryKey: ["/api/scores", activeWeek?.id],
+    enabled: !!activeWeek,
+  });
+
+  const { data: actions } = useQuery<Action[]>({
+    queryKey: ["/api/actions"],
+  });
+
+  const { data: draftedActions } = useQuery<DraftedAction[]>({
+    queryKey: ["/api/drafts", activeWeek?.id],
+    enabled: !!activeWeek,
+  });
+
+  const { data: weeklyConfig } = useQuery<WeeklyConfig>({
+    queryKey: ["/api/config", activeWeek?.id],
+    enabled: !!activeWeek,
+  });
+
+  const { data: users } = useQuery<Array<{ id: string; name: string }>>({
+    queryKey: ["/api/users"],
+  });
+
+  const saveDraftMutation = useMutation({
+    mutationFn: async ({ userName, actionIds }: { userName: string; actionIds: string[] }) => {
+      // Set currentUser temporarily for the draft
+      const prevUser = localStorage.getItem("currentUser");
+      localStorage.setItem("currentUser", userName);
+      const result = await apiRequest("POST", "/api/drafts", {
+        weekId: activeWeek!.id,
+        actionIds,
+      });
+      // Restore previous user
+      if (prevUser) {
+        localStorage.setItem("currentUser", prevUser);
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/drafts"] });
+      setSelectedActions([]);
+      setOpenDialog(null);
+      toast({
+        title: "Draft salvato!",
+        description: "Le azioni sono state selezionate con successo.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const getUserScore = (userName: string) => {
+    const totalScore = totalScores?.find((s) => s.userName === userName)?.totalScore || 0;
+    const weeklyScore = weeklyScores?.find((s) => s.userName === userName)?.weeklyScore || 0;
+    return { totalScore, weeklyScore };
   };
+
+  const getUserColor = (name: string) => {
+    return name === "Lorenzo" 
+      ? { bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400", border: "border-blue-500" }
+      : { bg: "bg-green-500/10", text: "text-green-600 dark:text-green-400", border: "border-green-500" };
+  };
+
+  const userHasDrafted = (userName: string) => {
+    const userId = users?.find((u) => u.name === userName)?.id;
+    return draftedActions?.some((da) => da.userId === userId) || false;
+  };
+
+  const openActionsDialog = (userName: string) => {
+    if (userHasDrafted(userName)) {
+      toast({
+        title: "Draft già completato",
+        description: `${userName} ha già completato il draft per questa settimana.`,
+      });
+      return;
+    }
+    setOpenDialog(userName);
+    setSelectedActions([]);
+  };
+
+  const getSelectedCountByPoints = () => {
+    if (!actions) return { 1: 0, 2: 0, 3: 0, 5: 0 };
+    
+    const counts = { 1: 0, 2: 0, 3: 0, 5: 0 };
+    selectedActions.forEach((actionId) => {
+      const action = actions.find((a) => a.id === actionId);
+      if (action) {
+        counts[action.points as keyof typeof counts]++;
+      }
+    });
+    return counts;
+  };
+
+  const selectedCounts = getSelectedCountByPoints();
+  
+  const limits = weeklyConfig
+    ? {
+        1: weeklyConfig.actions1,
+        2: weeklyConfig.actions2,
+        3: weeklyConfig.actions3,
+        5: weeklyConfig.actionsSpecial,
+      }
+    : { 1: 2, 2: 2, 3: 1, 5: 0 };
+
+  const DRAFT_LIMIT = limits[1] + limits[2] + limits[3] + limits[5];
+
+  const getActionsWithStatus = (): ActionWithDraftStatus[] => {
+    if (!actions || !activeWeek || !openDialog) return [];
+
+    const currentUserId = users?.find((u) => u.name === openDialog)?.id;
+
+    return actions.map((action) => {
+      const isSelected = selectedActions.includes(action.id);
+      // Allow both players to select the same actions (no opponent blocking)
+      const isSelectedByOpponent = false;
+
+      const pointLimit = limits[action.points as keyof typeof limits];
+      const currentCount = selectedCounts[action.points as keyof typeof selectedCounts];
+      const canSelectMore = currentCount < pointLimit;
+
+      return {
+        ...action,
+        isSelected,
+        isSelectedByOpponent,
+        canSelectMore,
+      };
+    });
+  };
+
+  const toggleAction = (actionId: string) => {
+    const action = actions?.find((a) => a.id === actionId);
+    if (!action) return;
+
+    setSelectedActions((prev) => {
+      if (prev.includes(actionId)) {
+        return prev.filter((id) => id !== actionId);
+      } else {
+        const pointLimit = limits[action.points as keyof typeof limits];
+        const currentCount = selectedCounts[action.points as keyof typeof selectedCounts];
+        
+        if (currentCount >= pointLimit) {
+          toast({
+            title: "Limite raggiunto",
+            description: `Puoi selezionare massimo ${pointLimit} azioni da +${action.points} punti.`,
+            variant: "destructive",
+          });
+          return prev;
+        }
+        
+        if (prev.length >= DRAFT_LIMIT) {
+          toast({
+            title: "Limite raggiunto",
+            description: `Puoi selezionare massimo ${DRAFT_LIMIT} azioni totali.`,
+            variant: "destructive",
+          });
+          return prev;
+        }
+        
+        return [...prev, actionId];
+      }
+    });
+  };
+
+  const handleSaveDraft = () => {
+    if (!openDialog) return;
+    saveDraftMutation.mutate({ userName: openDialog, actionIds: selectedActions });
+  };
+
+  const groupedActions = () => {
+    const actionsWithStatus = getActionsWithStatus();
+    return {
+      1: actionsWithStatus.filter((a) => a.points === 1),
+      2: actionsWithStatus.filter((a) => a.points === 2),
+      3: actionsWithStatus.filter((a) => a.points === 3),
+      5: actionsWithStatus.filter((a) => a.points === 5),
+    };
+  };
+
+  const getPointColor = (points: number) => {
+    switch (points) {
+      case 1:
+        return "border-l-primary";
+      case 2:
+        return "border-l-secondary";
+      case 3:
+        return "border-l-chart-3";
+      case 5:
+        return "border-l-accent";
+      default:
+        return "border-l-muted";
+    }
+  };
+
+  const getPointBadgeColor = (points: number) => {
+    switch (points) {
+      case 1:
+        return "bg-primary text-primary-foreground";
+      case 2:
+        return "bg-secondary text-secondary-foreground";
+      case 3:
+        return "bg-chart-3 text-white";
+      case 5:
+        return "bg-accent text-accent-foreground";
+      default:
+        return "";
+    }
+  };
+
+  const renderUserCard = (userName: string) => {
+    const { totalScore, weeklyScore } = getUserScore(userName);
+    const userColor = getUserColor(userName);
+    const hasDrafted = userHasDrafted(userName);
+
+    return (
+      <div className="flex-1 space-y-3" key={userName}>
+        <Card className={`p-4 border-l-4 ${userColor.border}`} data-testid={`card-${userName.toLowerCase()}`}>
+          <div className="flex items-start gap-3">
+            <div className={`w-12 h-12 rounded-full ${userColor.bg} flex items-center justify-center flex-shrink-0`}>
+              <User className={`w-6 h-6 ${userColor.text}`} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-semibold text-foreground mb-2" data-testid={`text-${userName.toLowerCase()}-name`}>
+                {userName}
+              </h2>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Totale:</span>
+                  <span className="text-sm font-mono font-semibold text-foreground" data-testid={`text-${userName.toLowerCase()}-total`}>
+                    {totalScore}
+                  </span>
+                </div>
+                {activeWeek && (
+                  <div className="flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">Settimana:</span>
+                    <span className="text-sm font-mono font-semibold text-foreground" data-testid={`text-${userName.toLowerCase()}-weekly`}>
+                      {weeklyScore}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </Card>
+        
+        {!activeWeek ? (
+          <p className="text-sm text-muted-foreground text-center" data-testid={`text-${userName.toLowerCase()}-no-week`}>
+            Nessuna settimana attiva. Non ci sono azioni disponibili al momento.
+          </p>
+        ) : (
+          <Button
+            variant="outline"
+            size="icon"
+            className="w-full"
+            onClick={() => openActionsDialog(userName)}
+            disabled={hasDrafted}
+            data-testid={`button-${userName.toLowerCase()}-actions`}
+          >
+            {hasDrafted ? <CheckCircle2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+          </Button>
+        )}
+      </div>
+    );
+  };
+
+  const grouped = groupedActions();
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
@@ -51,39 +372,101 @@ export default function Home() {
         </div>
 
         <div className="pt-8 border-t">
-          <div className="flex flex-row gap-4 items-stretch max-w-2xl mx-auto">
-            <Card
-              className="flex-1 min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-blue-500"
-              data-testid="button-select-lorenzo"
-              onClick={() => selectUser("Lorenzo")}
-            >
-              <div className="text-center space-y-2">
-                <div className="flex justify-center">
-                  <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center">
-                    <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-                  </div>
-                </div>
-                <h2 className="text-lg font-medium text-foreground">Lorenzo</h2>
-              </div>
-            </Card>
-
-            <Card
-              className="flex-1 min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-green-500"
-              data-testid="button-select-stefano"
-              onClick={() => selectUser("Stefano")}
-            >
-              <div className="text-center space-y-2">
-                <div className="flex justify-center">
-                  <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center">
-                    <User className="w-8 h-8 text-green-600 dark:text-green-400" />
-                  </div>
-                </div>
-                <h2 className="text-lg font-medium text-foreground">Stefano</h2>
-              </div>
-            </Card>
+          <div className="flex flex-row gap-4 items-start max-w-2xl mx-auto">
+            {renderUserCard("Lorenzo")}
+            {renderUserCard("Stefano")}
           </div>
         </div>
       </div>
+
+      <Dialog open={!!openDialog} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Seleziona Azioni per {openDialog}</DialogTitle>
+            <DialogDescription>
+              Scegli le azioni che vuoi completare questa settimana. Seleziona {DRAFT_LIMIT} azioni totali.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="outline">
+                +1: {selectedCounts[1]}/{limits[1]}
+              </Badge>
+              <Badge variant="outline">
+                +2: {selectedCounts[2]}/{limits[2]}
+              </Badge>
+              <Badge variant="outline">
+                +3: {selectedCounts[3]}/{limits[3]}
+              </Badge>
+              {limits[5] > 0 && (
+                <Badge variant="outline">
+                  ⭐ +5: {selectedCounts[5]}/{limits[5]}
+                </Badge>
+              )}
+              <Badge variant="outline">
+                Totale: {selectedActions.length}/{DRAFT_LIMIT}
+              </Badge>
+            </div>
+
+            {Object.entries(grouped).map(([points, actions]) => {
+              if (actions.length === 0) return null;
+              
+              return (
+                <div key={points} className="space-y-2">
+                  <h3 className="text-lg font-medium text-foreground">
+                    Azioni +{points} {points === "5" && "⭐ SPECIAL"}
+                  </h3>
+                  <div className="space-y-2">
+                    {actions.map((action: ActionWithDraftStatus) => (
+                      <Card
+                        key={action.id}
+                        className={`p-4 border-l-4 ${getPointColor(action.points)}`}
+                        data-testid={`dialog-action-${action.id}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-2">
+                            {action.isSelected ? (
+                              <CheckCircle2 className="w-5 h-5 text-primary" />
+                            ) : (
+                              <Circle className="w-5 h-5 text-muted-foreground" />
+                            )}
+                            <Checkbox
+                              checked={action.isSelected}
+                              disabled={!action.canSelectMore && !action.isSelected}
+                              onCheckedChange={() => toggleAction(action.id)}
+                              data-testid={`dialog-checkbox-${action.id}`}
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-medium text-foreground">{action.name}</p>
+                          </div>
+                          <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
+                            +{action.points}
+                          </Badge>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpenDialog(null)}>
+              Annulla
+            </Button>
+            <Button
+              onClick={handleSaveDraft}
+              disabled={selectedActions.length !== DRAFT_LIMIT || saveDraftMutation.isPending}
+              data-testid="button-save-draft"
+            >
+              {saveDraftMutation.isPending ? "Salvataggio..." : "Salva Selezioni"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -166,19 +166,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "User has already drafted for this week" });
       }
 
-      // Check if any actions are already drafted by the opponent
-      const allDrafts = await storage.getDraftedActionsByWeek(weekId);
-      const opponentActionIds = allDrafts
-        .filter((d) => d.userId !== user.id)
-        .map((d) => d.actionId);
-
-      const conflicts = actionIds.filter((actionId) => opponentActionIds.includes(actionId));
-      if (conflicts.length > 0) {
-        return res.status(400).json({ 
-          message: "Some actions are already drafted by opponent",
-          conflicts 
-        });
-      }
+      // Note: We allow both players to select the same actions
+      // This is a fantasy game where both can "bet" on the same events
 
       // Create all drafted actions
       const createdDrafts = await Promise.all(
