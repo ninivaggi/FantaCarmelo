@@ -284,6 +284,26 @@ export class MemStorage implements IStorage {
     this.completedActions.set(id, completed);
     return completed;
   }
+
+  // Weekly Configs
+  async getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined> {
+    return Array.from(this.weeklyConfigs.values()).find((config) => config.weekId === weekId);
+  }
+
+  async createWeeklyConfig(insertConfig: InsertWeeklyConfig): Promise<WeeklyConfig> {
+    const id = randomUUID();
+    const config: WeeklyConfig = { ...insertConfig, id };
+    this.weeklyConfigs.set(id, config);
+    return config;
+  }
+
+  async updateWeeklyConfig(weekId: string, insertConfig: Partial<InsertWeeklyConfig>): Promise<WeeklyConfig | undefined> {
+    const existing = Array.from(this.weeklyConfigs.values()).find((config) => config.weekId === weekId);
+    if (!existing) return undefined;
+    const updated: WeeklyConfig = { ...existing, ...insertConfig, weekId };
+    this.weeklyConfigs.set(existing.id, updated);
+    return updated;
+  }
 }
 
 export const storage = new MemStorage();
