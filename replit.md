@@ -1,7 +1,7 @@
 # Fanta Carmelo - Fantasy Game Application
 
 ## Project Overview
-Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and Amico) compete by drafting and tracking actions performed by "Carmelo" throughout the week. Players earn points based on the accuracy of their predictions and the completion of selected actions.
+Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and Stefano) compete by drafting and tracking actions performed by "Carmelo" throughout the week. Players earn points based on the accuracy of their predictions and the completion of selected actions.
 
 ## Current State
 **Phase:** Task 1 Complete - All schemas and frontend components built
@@ -28,13 +28,14 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 - **weeks**: id, weekNumber, startDate, isActive
 - **draftedActions**: id, weekId, userId, actionId
 - **completedActions**: id, weekId, userId, actionId
+- **weeklyConfigs**: id, weekId, actions1, actions2, actions3, actionsSpecial (draft limits per category)
 
 ### Pages Structure
-1. **Home (/)**: User selection screen (Lorenzo or Amico)
+1. **Home (/)**: User selection screen (Lorenzo, Stefano, or Admin)
 2. **Actions (/actions)**: View and mark completed actions for the current week
-3. **Draft (/draft)**: Weekly draft interface - select 5 actions with mutual exclusion
+3. **Draft (/draft)**: Weekly draft interface - select actions based on admin-configured limits with mutual exclusion
 4. **Leaderboard (/leaderboard)**: Weekly and total season standings
-5. **Admin (/admin)**: Manage actions (add, edit, delete, change points)
+5. **Admin (/admin)**: Manage actions (add, edit, delete, change points) and configure weekly draft limits
 
 ### Key Features
 - Weekly draft system where each user selects 5 actions

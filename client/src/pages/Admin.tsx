@@ -195,7 +195,7 @@ export default function AdminPage() {
               Azioni +{points} {points === "5" && "⭐ SPECIAL"}
             </h3>
             <div className="space-y-2">
-              {actions.map((action) => (
+              {actions.map((action: Action) => (
                 <Card key={action.id} className="p-4">
                   <div className="flex items-center gap-4">
                     <div className="flex-1 min-w-0">

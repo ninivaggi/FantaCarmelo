@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import type { Action, DraftedAction, Week, WeeklyConfig } from "@shared/schema";
 interface ActionWithDraftStatus extends Action {
   isSelected: boolean;
   isSelectedByOpponent: boolean;
+  canSelectMore: boolean;
 }
 
 export default function DraftPage() {
@@ -33,7 +34,7 @@ export default function DraftPage() {
     enabled: !!activeWeek,
   });
 
-  const { data: weeklyConfig } = useQuery<WeeklyConfig>({
+  const { data: weeklyConfig, isLoading: configLoading } = useQuery<WeeklyConfig>({
     queryKey: ["/api/config", activeWeek?.id],
     enabled: !!activeWeek,
   });
@@ -43,15 +44,6 @@ export default function DraftPage() {
   });
 
   const currentUserId = users?.find((u) => u.name === currentUser)?.id;
-
-  const config = weeklyConfig || {
-    actions1: 2,
-    actions2: 2,
-    actions3: 1,
-    actionsSpecial: 0,
-  };
-
-  const totalLimit = config.actions1 + config.actions2 + config.actions3 + config.actionsSpecial;
 
   const newWeekMutation = useMutation({
     mutationFn: async () => {
@@ -81,7 +73,7 @@ export default function DraftPage() {
       setSelectedActions([]);
       toast({
         title: "Draft salvato!",
-        description: `Hai selezionato ${totalLimit} azioni.`,
+        description: `Hai completato il tuo draft.`,
       });
     },
     onError: (error: Error) => {
@@ -95,28 +87,33 @@ export default function DraftPage() {
 
   const userHasDrafted = draftedActions?.some((da) => da.userId === currentUserId) || false;
 
-  const getSelectedCounts = () => {
+  // Count selected actions by point value
+  const getSelectedCountByPoints = () => {
     if (!actions) return { 1: 0, 2: 0, 3: 0, 5: 0 };
     
-    const selectedActionsData = actions.filter(a => selectedActions.includes(a.id));
-    return {
-      1: selectedActionsData.filter(a => a.points === 1).length,
-      2: selectedActionsData.filter(a => a.points === 2).length,
-      3: selectedActionsData.filter(a => a.points === 3).length,
-      5: selectedActionsData.filter(a => a.points === 5).length,
-    };
+    const counts = { 1: 0, 2: 0, 3: 0, 5: 0 };
+    selectedActions.forEach((actionId) => {
+      const action = actions.find((a) => a.id === actionId);
+      if (action) {
+        counts[action.points as keyof typeof counts]++;
+      }
+    });
+    return counts;
   };
 
-  const canSelectMore = (points: number) => {
-    const counts = getSelectedCounts();
-    const limits = {
-      1: config.actions1,
-      2: config.actions2,
-      3: config.actions3,
-      5: config.actionsSpecial,
-    };
-    return counts[points as keyof typeof counts] < limits[points as keyof typeof limits];
-  };
+  const selectedCounts = getSelectedCountByPoints();
+  
+  // Use config limits or default to 5 total
+  const limits = weeklyConfig
+    ? {
+        1: weeklyConfig.actions1,
+        2: weeklyConfig.actions2,
+        3: weeklyConfig.actions3,
+        5: weeklyConfig.actionsSpecial,
+      }
+    : { 1: 2, 2: 2, 3: 1, 5: 0 };
+
+  const DRAFT_LIMIT = limits[1] + limits[2] + limits[3] + limits[5];
 
   const getActionsWithStatus = (): ActionWithDraftStatus[] => {
     if (!actions || !activeWeek) return [];
@@ -127,35 +124,60 @@ export default function DraftPage() {
         (da) => da.actionId === action.id && da.userId !== currentUserId
       ) || false;
 
+      // Check if user can select more actions of this point value
+      const pointLimit = limits[action.points as keyof typeof limits];
+      const currentCount = selectedCounts[action.points as keyof typeof selectedCounts];
+      const canSelectMore = currentCount < pointLimit;
+
       return {
         ...action,
         isSelected,
         isSelectedByOpponent,
+        canSelectMore,
       };
     });
   };
 
-  const toggleAction = (actionId: string, points: number) => {
+  const toggleAction = (actionId: string) => {
     if (userHasDrafted) return;
+
+    const action = actions?.find((a) => a.id === actionId);
+    if (!action) return;
 
     setSelectedActions((prev) => {
       if (prev.includes(actionId)) {
+        // Deselecting
         return prev.filter((id) => id !== actionId);
-      } else if (canSelectMore(points)) {
-        return [...prev, actionId];
       } else {
-        toast({
-          title: "Limite raggiunto",
-          description: `Hai già selezionato il massimo di azioni da ${points} ${points === 5 ? 'special' : 'punti'}.`,
-          variant: "destructive",
-        });
+        // Selecting
+        const pointLimit = limits[action.points as keyof typeof limits];
+        const currentCount = selectedCounts[action.points as keyof typeof selectedCounts];
+        
+        if (currentCount >= pointLimit) {
+          toast({
+            title: "Limite raggiunto",
+            description: `Puoi selezionare massimo ${pointLimit} azioni da +${action.points} punti.`,
+            variant: "destructive",
+          });
+          return prev;
+        }
+        
+        if (prev.length >= DRAFT_LIMIT) {
+          toast({
+            title: "Limite raggiunto",
+            description: `Puoi selezionare massimo ${DRAFT_LIMIT} azioni totali.`,
+            variant: "destructive",
+          });
+          return prev;
+        }
+        
+        return [...prev, actionId];
       }
-      return prev;
     });
   };
 
   const handleSaveDraft = () => {
-    if (selectedActions.length === totalLimit) {
+    if (selectedActions.length === DRAFT_LIMIT) {
       saveDraftMutation.mutate(selectedActions);
     }
   };
@@ -200,7 +222,7 @@ export default function DraftPage() {
     }
   };
 
-  if (weekLoading || actionsLoading || draftsLoading) {
+  if (weekLoading || actionsLoading || draftsLoading || configLoading) {
     return (
       <Layout>
         <div className="space-y-4">
@@ -236,7 +258,6 @@ export default function DraftPage() {
   }
 
   const grouped = groupedActions();
-  const counts = getSelectedCounts();
 
   return (
     <Layout>
@@ -244,48 +265,72 @@ export default function DraftPage() {
         <div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">Draft Settimanale</h2>
           <p className="text-sm text-muted-foreground">
-            Settimana {activeWeek.weekNumber} • Seleziona {totalLimit} azioni
+            Settimana {activeWeek.weekNumber} • Seleziona {DRAFT_LIMIT} azioni
           </p>
         </div>
 
         {!userHasDrafted && (
-          <Card className="p-4 bg-primary/5 border-primary/20">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {selectedActions.length} / {totalLimit} azioni selezionate
-                  </p>
+          <>
+            {/* Selection Summary */}
+            <Card className="p-4 bg-primary/5 border-primary/20">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {selectedActions.length} / {DRAFT_LIMIT} azioni selezionate
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleSaveDraft}
+                    disabled={selectedActions.length !== DRAFT_LIMIT || saveDraftMutation.isPending}
+                    data-testid="button-save-draft"
+                  >
+                    Salva Draft
+                  </Button>
                 </div>
-                <Button
-                  onClick={handleSaveDraft}
-                  disabled={selectedActions.length !== totalLimit || saveDraftMutation.isPending}
-                  data-testid="button-save-draft"
-                >
-                  Salva Draft
-                </Button>
+                
+                {/* Per-category limits */}
+                <div className="flex flex-wrap gap-2">
+                  {limits[1] > 0 && (
+                    <Badge variant="outline" className="text-xs">
+                      +1: {selectedCounts[1]}/{limits[1]}
+                    </Badge>
+                  )}
+                  {limits[2] > 0 && (
+                    <Badge variant="outline" className="text-xs">
+                      +2: {selectedCounts[2]}/{limits[2]}
+                    </Badge>
+                  )}
+                  {limits[3] > 0 && (
+                    <Badge variant="outline" className="text-xs">
+                      +3: {selectedCounts[3]}/{limits[3]}
+                    </Badge>
+                  )}
+                  {limits[5] > 0 && (
+                    <Badge variant="outline" className="text-xs">
+                      Special: {selectedCounts[5]}/{limits[5]}
+                    </Badge>
+                  )}
+                </div>
               </div>
-              
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t border-primary/20">
-                <div className="text-xs">
-                  <span className="text-muted-foreground">+1: </span>
-                  <span className="font-medium">{counts[1]}/{config.actions1}</span>
+            </Card>
+
+            {DRAFT_LIMIT === 0 && (
+              <Card className="p-4 bg-destructive/5 border-destructive/20">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      Nessuna configurazione attiva
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      L'Admin deve configurare i limiti settimanali prima di poter fare il draft.
+                    </p>
+                  </div>
                 </div>
-                <div className="text-xs">
-                  <span className="text-muted-foreground">+2: </span>
-                  <span className="font-medium">{counts[2]}/{config.actions2}</span>
-                </div>
-                <div className="text-xs">
-                  <span className="text-muted-foreground">+3: </span>
-                  <span className="font-medium">{counts[3]}/{config.actions3}</span>
-                </div>
-                <div className="text-xs">
-                  <span className="text-muted-foreground">Special: </span>
-                  <span className="font-medium">{counts[5]}/{config.actionsSpecial}</span>
-                </div>
-              </div>
-            </div>
-          </Card>
+              </Card>
+            )}
+          </>
         )}
 
         {userHasDrafted && (
@@ -296,32 +341,28 @@ export default function DraftPage() {
           </Card>
         )}
 
-        {Object.entries(grouped).map(([points, actions]) => {
-          const pointsNum = parseInt(points);
-          const limit = pointsNum === 1 ? config.actions1 : pointsNum === 2 ? config.actions2 : pointsNum === 3 ? config.actions3 : config.actionsSpecial;
+        {Object.entries(grouped).map(([points, pointActions]) => {
+          const limit = limits[parseInt(points) as keyof typeof limits];
+          if (limit === 0) return null; // Don't show categories with 0 limit
           
-          if (limit === 0) return null;
-
           return (
             <div key={points} className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-medium text-foreground">
-                  Azioni +{points} {points === "5" && "⭐ SPECIAL"}
-                </h3>
-                <Badge variant="outline" className="text-xs">
-                  Limite: {limit}
-                </Badge>
-              </div>
+              <h3 className="text-lg font-medium text-foreground">
+                Azioni +{points} {points === "5" && "⭐ SPECIAL"}
+                <span className="ml-2 text-sm text-muted-foreground font-normal">
+                  (seleziona {limit})
+                </span>
+              </h3>
               <div className="space-y-2">
-                {actions.map((action) => {
-                  const canSelect = !userHasDrafted && !action.isSelectedByOpponent;
+                {pointActions.map((action) => {
+                  const canSelect = !userHasDrafted && !action.isSelectedByOpponent && (action.isSelected || action.canSelectMore);
                   return (
                     <Card
                       key={action.id}
                       className={`border-l-4 ${getPointColor(action.points)} cursor-pointer transition-all duration-200 ${
                         action.isSelected ? "bg-primary/5 border-primary" : ""
                       } ${!canSelect ? "opacity-50" : "hover-elevate"}`}
-                      onClick={() => canSelect && toggleAction(action.id, action.points)}
+                      onClick={() => canSelect && toggleAction(action.id)}
                       data-testid={`draft-action-${action.id}`}
                     >
                       <div className="p-4 flex items-center gap-4 min-h-16">
@@ -330,19 +371,26 @@ export default function DraftPage() {
                             <CheckCircle2 className="w-6 h-6 text-primary" />
                           ) : action.isSelectedByOpponent ? (
                             <Lock className="w-6 h-6 text-muted-foreground" />
+                          ) : !action.canSelectMore && !userHasDrafted ? (
+                            <AlertCircle className="w-6 h-6 text-muted-foreground" />
                           ) : (
                             <Circle className="w-6 h-6 text-muted-foreground" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-base text-foreground">{action.name}</p>
+                          <p className="text-base text-foreground break-words">{action.name}</p>
                           {action.isSelectedByOpponent && (
                             <p className="text-xs text-muted-foreground mt-1">
                               Già scelta dall'avversario
                             </p>
                           )}
+                          {!action.canSelectMore && !action.isSelected && !action.isSelectedByOpponent && !userHasDrafted && (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Limite raggiunto per questa categoria
+                            </p>
+                          )}
                         </div>
-                        <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
+                        <Badge className={`${getPointBadgeColor(action.points)} font-mono flex-shrink-0`}>
                           +{action.points}
                         </Badge>
                       </div>

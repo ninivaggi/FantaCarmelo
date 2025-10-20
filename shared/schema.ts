@@ -74,3 +74,20 @@ export const insertCompletedActionSchema = createInsertSchema(completedActions).
 
 export type InsertCompletedAction = z.infer<typeof insertCompletedActionSchema>;
 export type CompletedAction = typeof completedActions.$inferSelect;
+
+// Weekly configuration table
+export const weeklyConfigs = pgTable("weekly_configs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  weekId: varchar("week_id").notNull().unique(),
+  actions1: integer("actions_1").notNull().default(2),
+  actions2: integer("actions_2").notNull().default(2),
+  actions3: integer("actions_3").notNull().default(1),
+  actionsSpecial: integer("actions_special").notNull().default(0),
+});
+
+export const insertWeeklyConfigSchema = createInsertSchema(weeklyConfigs).omit({
+  id: true,
+});
+
+export type InsertWeeklyConfig = z.infer<typeof insertWeeklyConfigSchema>;
+export type WeeklyConfig = typeof weeklyConfigs.$inferSelect;
