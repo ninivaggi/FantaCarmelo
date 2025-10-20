@@ -302,17 +302,40 @@ export default function AdminPage() {
                 )}
               </div>
               
-              <Button
-                variant={activeWeek ? "destructive" : "default"}
-                onClick={() => activeWeek ? endWeekMutation.mutate() : newWeekMutation.mutate()}
-                disabled={newWeekMutation.isPending || endWeekMutation.isPending}
-                data-testid={activeWeek ? "button-end-week" : "button-create-week-admin"}
-              >
-                {activeWeek ? "Concludi Settimana" : "Inizia Nuova Settimana"}
-              </Button>
+              <div className="flex gap-2">
+                {activeWeek ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      onClick={() => endWeekMutation.mutate()}
+                      disabled={endWeekMutation.isPending}
+                      data-testid="button-cancel-week"
+                    >
+                      Annulla Settimana
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      onClick={() => endWeekMutation.mutate()}
+                      disabled={endWeekMutation.isPending}
+                      data-testid="button-end-week"
+                    >
+                      Concludi Settimana
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="default"
+                    onClick={() => newWeekMutation.mutate()}
+                    disabled={newWeekMutation.isPending}
+                    data-testid="button-create-week-admin"
+                  >
+                    Inizia Nuova Settimana
+                  </Button>
+                )}
+              </div>
             </div>
 
-            <Card className="p-6">
+            <Card className={`p-6 ${activeWeek ? "opacity-50" : ""}`}>
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-medium text-foreground mb-2">
@@ -332,6 +355,7 @@ export default function AdminPage() {
                       min="0"
                       value={config1}
                       onChange={(e) => setConfig1(e.target.value)}
+                      disabled={!!activeWeek}
                       data-testid="input-config-1"
                     />
                   </div>
@@ -344,6 +368,7 @@ export default function AdminPage() {
                       min="0"
                       value={config2}
                       onChange={(e) => setConfig2(e.target.value)}
+                      disabled={!!activeWeek}
                       data-testid="input-config-2"
                     />
                   </div>
@@ -356,6 +381,7 @@ export default function AdminPage() {
                       min="0"
                       value={config3}
                       onChange={(e) => setConfig3(e.target.value)}
+                      disabled={!!activeWeek}
                       data-testid="input-config-3"
                     />
                   </div>
@@ -368,12 +394,13 @@ export default function AdminPage() {
                       min="0"
                       value={configSpecial}
                       onChange={(e) => setConfigSpecial(e.target.value)}
+                      disabled={!!activeWeek}
                       data-testid="input-config-special"
                     />
                   </div>
                 </div>
 
-                {activeWeek && (
+                {!activeWeek && (
                   <div className="pt-4 border-t flex justify-end">
                     <Button
                       onClick={handleSaveConfig}
