@@ -1,0 +1,53 @@
+Aggiorna l’app web “Fanta Carmelo” con queste modifiche e ottimizzazioni:
+
+🎨 FRONTEND E RESPONSIVITÀ
+- Ottimizza l’interfaccia per la visualizzazione su **PC e smartphone** (usa layout responsive con flex o grid, e testo leggibile su ogni schermo).
+- Migliora la gestione degli spazi e rendi i pulsanti più grandi e facili da cliccare su mobile.
+- Assicurati che tutti i componenti (Home, Lista Azioni, Classifica, Admin) si adattino automaticamente alla larghezza dello schermo.
+
+👑 MODALITÀ ADMIN
+- Aggiungi un terzo pulsante nella **home page** accanto a “Accedi come Lorenzo” e “Accedi come Stefano”:  
+  👉 Pulsante: **“Accedi come Admin”**.
+- La modalità Admin deve essere **accessibile anche da smartphone**.
+- Nella pagina Admin, mostra:
+  - Una tabella con tutte le azioni e i relativi punteggi, modificabili.
+  - Campi per **impostare il numero di azioni da scegliere a settimana**, e suddividerle per punteggio:
+    - Numero di azioni da 1 punto
+    - Numero di azioni da 2 punti
+    - Numero di azioni da 3 punti
+    - Numero di azioni special (+5)
+  - Un pulsante “Salva impostazioni” che aggiorna i limiti nel database.
+- Mostra all’Admin un riepilogo delle impostazioni attive per la settimana corrente (es. “Settimana 4: 2 azioni +1, 2 azioni +2, 1 azione +3, 1 azione special”).
+
+🧠 LOGICA DI GIOCO
+- Aggiorna la logica del draft settimanale:
+  - Lorenzo e Stefano possono scegliere azioni **solo entro i limiti stabiliti dall’Admin**.
+  - Se l’Admin cambia i limiti, le nuove impostazioni valgono dalla settimana successiva.
+- Il nome dell’utente “Amico” deve essere cambiato in **“Stefano”** ovunque nell’interfaccia e nel database.
+
+⚙️ STRUTTURA E DATABASE
+- Mantieni l’attuale architettura React + Express + SQLite.
+- Aggiungi una tabella `configurazione_settimana` con i campi:
+  - `id_settimana`
+  - `azioni_1`
+  - `azioni_2`
+  - `azioni_3`
+  - `azioni_special`
+  - `totale_azioni`
+- Quando l’Admin salva le impostazioni, aggiorna o inserisci i dati nella tabella per la settimana corrente.
+- Il backend deve inviare al frontend i limiti aggiornati tramite un endpoint API (`/api/config`).
+
+📱 INTERAZIONE
+- L’Admin deve poter entrare, modificare, e tornare alla home come Lorenzo o Stefano senza ricaricare l’app.
+- I dati devono rimanere persistenti (SQLite).
+
+💡 DESIGN SUGGERITO
+- Usa **TailwindCSS** o **Material UI** per lo stile.
+- Colori principali: sfondo chiaro, bottoni con colori diversi per Lorenzo (blu), Stefano (verde) e Admin (rosso).
+- Usa card o pannelli per separare le sezioni.
+
+Obiettivo finale:
+→ App completamente responsiva, utilizzabile da PC e smartphone.  
+→ Modalità Admin accessibile e funzionale.  
+→ Scelta settimanale di azioni limitata in base ai parametri configurabili dall’Admin.  
+→ L’utente “Amico” rinominato in “Stefano”.
