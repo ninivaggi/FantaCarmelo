@@ -37,8 +37,8 @@ export default function Home() {
 
           <Card
             className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6"
-            data-testid="button-select-amico"
-            onClick={() => selectUser("Amico")}
+            data-testid="button-select-stefano"
+            onClick={() => selectUser("Stefano")}
           >
             <div className="text-center space-y-2">
               <div className="flex justify-center">
@@ -46,7 +46,7 @@ export default function Home() {
                   <User className="w-8 h-8 text-primary" />
                 </div>
               </div>
-              <h2 className="text-lg font-medium text-foreground">Amico</h2>
+              <h2 className="text-lg font-medium text-foreground">Stefano</h2>
             </div>
           </Card>
         </div>

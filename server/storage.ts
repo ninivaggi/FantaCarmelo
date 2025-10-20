@@ -9,6 +9,8 @@ import {
   type InsertDraftedAction,
   type CompletedAction,
   type InsertCompletedAction,
+  type WeeklyConfig,
+  type InsertWeeklyConfig,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -43,6 +45,11 @@ export interface IStorage {
   getCompletedActionsByWeek(weekId: string): Promise<CompletedAction[]>;
   getCompletedActionsByUserAndWeek(userId: string, weekId: string): Promise<CompletedAction[]>;
   createCompletedAction(completed: InsertCompletedAction): Promise<CompletedAction>;
+
+  // Weekly Configs
+  getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined>;
+  createWeeklyConfig(config: InsertWeeklyConfig): Promise<WeeklyConfig>;
+  updateWeeklyConfig(weekId: string, config: Partial<InsertWeeklyConfig>): Promise<WeeklyConfig | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -51,6 +58,7 @@ export class MemStorage implements IStorage {
   private weeks: Map<string, Week>;
   private draftedActions: Map<string, DraftedAction>;
   private completedActions: Map<string, CompletedAction>;
+  private weeklyConfigs: Map<string, WeeklyConfig>;
 
   constructor() {
     this.users = new Map();
@@ -58,6 +66,7 @@ export class MemStorage implements IStorage {
     this.weeks = new Map();
     this.draftedActions = new Map();
     this.completedActions = new Map();
+    this.weeklyConfigs = new Map();
     
     this.initializeDefaultData();
   }
@@ -65,9 +74,9 @@ export class MemStorage implements IStorage {
   private initializeDefaultData() {
     // Create default users
     const lorenzo: User = { id: randomUUID(), name: "Lorenzo" };
-    const amico: User = { id: randomUUID(), name: "Amico" };
+    const stefano: User = { id: randomUUID(), name: "Stefano" };
     this.users.set(lorenzo.id, lorenzo);
-    this.users.set(amico.id, amico);
+    this.users.set(stefano.id, stefano);
 
     // Create default actions - +1 points
     const actions1 = [
