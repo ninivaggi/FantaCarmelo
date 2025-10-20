@@ -255,6 +255,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Scores
+  app.get("/api/scores/total", async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const allWeeks = await storage.getAllWeeks();
+
+      const scores = await Promise.all(
+        users.map(async (user) => {
+          // Total score across all weeks
+          let totalScore = 0;
+          for (const week of allWeeks) {
+            const weekCompletedActions = await storage.getCompletedActionsByUserAndWeek(user.id, week.id);
+            const weekPoints = await Promise.all(
+              weekCompletedActions.map(async (c) => {
+                const action = await storage.getAction(c.actionId);
+                return action?.points || 0;
+              })
+            );
+            totalScore += weekPoints.reduce((sum, p) => sum + p, 0);
+          }
+
+          return {
+            userId: user.id,
+            userName: user.name,
+            totalScore,
+          };
+        })
+      );
+
+      res.json(scores);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/scores/:weekId", async (req, res) => {
     try {
       const { weekId } = req.params;
