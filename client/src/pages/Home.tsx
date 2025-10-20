@@ -13,15 +13,25 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center space-y-2">
+      <div className="w-full max-w-4xl space-y-8">
+        <div className="text-center space-y-4">
           <h1 className="text-4xl font-bold text-foreground">Fanta Carmelo</h1>
           <p className="text-muted-foreground">Scegli il tuo giocatore</p>
+          
+          <Button
+            className="w-full max-w-md mx-auto"
+            variant="outline"
+            onClick={() => setLocation("/leaderboard")}
+            data-testid="button-go-to-leaderboard"
+          >
+            <Trophy className="w-4 h-4 mr-2" />
+            Vai alla Classifica
+          </Button>
         </div>
 
-        <div className="space-y-4">
+        <div className="flex flex-col md:flex-row gap-4 items-stretch">
           <Card
-            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-blue-500"
+            className="flex-1 min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-blue-500"
             data-testid="button-select-lorenzo"
             onClick={() => selectUser("Lorenzo")}
           >
@@ -36,7 +46,7 @@ export default function Home() {
           </Card>
 
           <Card
-            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-green-500"
+            className="flex-1 min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-green-500"
             data-testid="button-select-stefano"
             onClick={() => selectUser("Stefano")}
           >
@@ -51,7 +61,7 @@ export default function Home() {
           </Card>
 
           <Card
-            className="min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 mt-8 border-l-4 border-l-red-500"
+            className="flex-1 min-h-32 flex items-center justify-center cursor-pointer hover-elevate active-elevate-2 transition-shadow duration-150 p-6 border-l-4 border-l-red-500"
             data-testid="button-select-admin"
             onClick={() => selectUser("Admin")}
           >
@@ -64,18 +74,6 @@ export default function Home() {
               <h2 className="text-lg font-medium text-foreground">Admin</h2>
             </div>
           </Card>
-        </div>
-
-        <div className="mt-8 pt-8 border-t">
-          <Button
-            className="w-full"
-            variant="outline"
-            onClick={() => setLocation("/leaderboard")}
-            data-testid="button-go-to-leaderboard"
-          >
-            <Trophy className="w-4 h-4 mr-2" />
-            Vai alla Classifica
-          </Button>
         </div>
       </div>
     </div>

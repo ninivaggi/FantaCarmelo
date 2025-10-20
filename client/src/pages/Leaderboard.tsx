@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Layout } from "@/components/Layout";
-import { Trophy, TrendingUp } from "lucide-react";
+import { Trophy, TrendingUp, ArrowLeft } from "lucide-react";
 import type { Week } from "@shared/schema";
 
 interface ScoreData {
@@ -17,6 +18,7 @@ interface ScoreData {
 
 export default function LeaderboardPage() {
   const [view, setView] = useState<"weekly" | "total">("weekly");
+  const [, setLocation] = useLocation();
 
   const { data: activeWeek } = useQuery<Week>({
     queryKey: ["/api/weeks/active"],
@@ -42,31 +44,58 @@ export default function LeaderboardPage() {
 
   if (isLoading) {
     return (
-      <Layout>
-        <div className="space-y-4">
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Indietro
+          </Button>
           {[1, 2].map((i) => (
             <Skeleton key={i} className="h-32 w-full" />
           ))}
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (!activeWeek || !scores) {
     return (
-      <Layout>
-        <Card className="p-6 text-center">
-          <p className="text-muted-foreground">
-            Nessun dato disponibile. Inizia una nuova settimana nella pagina Draft.
-          </p>
-        </Card>
-      </Layout>
+      <div className="min-h-screen bg-background p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/")}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Indietro
+          </Button>
+          <Card className="p-6 text-center">
+            <p className="text-muted-foreground">
+              Nessun dato disponibile. Inizia una nuova settimana nella pagina Draft.
+            </p>
+          </Card>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Layout>
-      <div className="space-y-6">
+    <div className="min-h-screen bg-background p-4">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <Button
+          variant="ghost"
+          onClick={() => setLocation("/")}
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Indietro
+        </Button>
+        
         <div>
           <h2 className="text-2xl font-semibold text-foreground mb-2">Classifica</h2>
           <p className="text-sm text-muted-foreground">
@@ -174,6 +203,6 @@ export default function LeaderboardPage() {
           </div>
         </Card>
       </div>
-    </Layout>
+    </div>
   );
 }
