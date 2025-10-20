@@ -8,12 +8,14 @@ import ActionsPage from "@/pages/Actions";
 import DraftPage from "@/pages/Draft";
 import LeaderboardPage from "@/pages/Leaderboard";
 import AdminPage from "@/pages/Admin";
+import UserProfilePage from "@/pages/UserProfile";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/user/:userName" component={UserProfilePage} />
       <Route path="/actions" component={ActionsPage} />
       <Route path="/draft" component={DraftPage} />
       <Route path="/leaderboard" component={LeaderboardPage} />

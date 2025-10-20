@@ -8,6 +8,7 @@ export default function Home() {
 
   const selectUser = (userName: string) => {
     localStorage.setItem("currentUser", userName);
+    setLocation(`/user/${userName}`);
   };
 
   return (
