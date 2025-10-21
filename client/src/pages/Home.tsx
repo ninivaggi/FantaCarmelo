@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { User, Trophy, Settings2, ListChecks, Plus, CheckCircle2, Circle, Lock } from "lucide-react";
+import { User, Trophy, Settings2, ListChecks, Plus, CheckCircle2, Circle, Lock, Clock } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Action, DraftedAction, Week, WeeklyConfig, CompletedAction } from "@shared/schema";
@@ -474,8 +474,21 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background p-2 sm:p-4">
       <div className="w-full max-w-4xl mx-auto space-y-4 sm:space-y-6">
-        <div className="text-center space-y-3 sm:space-y-4">
+        {/* Header with title and history button */}
+        <div className="flex items-center justify-between">
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground">Fanta Carmelo</h1>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLocation("/storico")}
+            data-testid="button-go-to-history"
+          >
+            <Clock className="w-4 h-4 mr-2" />
+            <span className="hidden sm:inline">Storico</span>
+          </Button>
+        </div>
+
+        <div className="text-center space-y-3 sm:space-y-4">
           
           <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4">
             <Button

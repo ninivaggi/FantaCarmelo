@@ -8,6 +8,13 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 **Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 21, 2025: Implemented weekly history system
+  - Added "Storico" button in top-right corner of Home page
+  - Created Storico page (/storico) showing all concluded weeks
+  - Display week number, date, user scores, and action completion status for each historical week
+  - Added delete functionality: removing a week from history automatically adjusts user total scores
+  - Backend endpoints: GET /api/weeks/history, DELETE /api/weeks/:weekId
+  - When week is deleted, all associated drafted actions and completed actions are removed
 - October 21, 2025: Fixed configuration persistence and dynamic draft limits
   - **PROBLEMA 1 RISOLTO**: Admin page now loads and displays saved configuration values (not hardcoded defaults)
   - **PROBLEMA 2 RISOLTO**: Draft selection respects saved configuration limits (not fixed at 5 actions)
