@@ -135,6 +135,7 @@ export default function AdminPage() {
       return apiRequest("POST", "/api/config", data);
     },
     onSuccess: () => {
+      // Invalidate all config queries to update preview in home
       queryClient.invalidateQueries({ queryKey: ["/api/config"] });
       toast({
         title: "Configurazione salvata!",
