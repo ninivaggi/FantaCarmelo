@@ -13,6 +13,8 @@ import {
   type InsertWeeklyConfig,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { promises as fs } from "fs";
+import path from "path";
 
 export interface IStorage {
   // Users
@@ -56,6 +58,17 @@ export interface IStorage {
   createOrUpdateWeeklyConfig(config: InsertWeeklyConfig): Promise<WeeklyConfig>;
 }
 
+const DATA_FILE_PATH = path.join(process.cwd(), "data.json");
+
+interface StorageData {
+  users: Array<User>;
+  actions: Array<Action>;
+  weeks: Array<Week>;
+  draftedActions: Array<DraftedAction>;
+  completedActions: Array<CompletedAction>;
+  weeklyConfigs: Array<WeeklyConfig>;
+}
+
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private actions: Map<string, Action>;
@@ -72,7 +85,54 @@ export class MemStorage implements IStorage {
     this.completedActions = new Map();
     this.weeklyConfigs = new Map();
     
-    this.initializeDefaultData();
+    this.initializeData();
+  }
+
+  private async loadFromFile(): Promise<StorageData | null> {
+    try {
+      const fileContent = await fs.readFile(DATA_FILE_PATH, "utf-8");
+      const data = JSON.parse(fileContent) as StorageData;
+      return data;
+    } catch (error) {
+      // File doesn't exist or is invalid
+      return null;
+    }
+  }
+
+  private async saveToFile(): Promise<void> {
+    const data: StorageData = {
+      users: Array.from(this.users.values()),
+      actions: Array.from(this.actions.values()),
+      weeks: Array.from(this.weeks.values()),
+      draftedActions: Array.from(this.draftedActions.values()),
+      completedActions: Array.from(this.completedActions.values()),
+      weeklyConfigs: Array.from(this.weeklyConfigs.values()),
+    };
+
+    await fs.writeFile(DATA_FILE_PATH, JSON.stringify(data, null, 2), "utf-8");
+  }
+
+  private async initializeData() {
+    // Try to load from file first
+    const savedData = await this.loadFromFile();
+    
+    if (savedData) {
+      // Load data from file
+      savedData.users.forEach(user => this.users.set(user.id, user));
+      savedData.actions.forEach(action => this.actions.set(action.id, action));
+      savedData.weeks.forEach(week => this.weeks.set(week.id, week));
+      savedData.draftedActions.forEach(draft => this.draftedActions.set(draft.id, draft));
+      savedData.completedActions.forEach(completed => this.completedActions.set(completed.id, completed));
+      savedData.weeklyConfigs.forEach(config => this.weeklyConfigs.set(config.weekId, config));
+      
+      console.log("✓ Data loaded from data.json");
+    } else {
+      // Initialize with default data
+      this.initializeDefaultData();
+      // Save default data to file
+      await this.saveToFile();
+      console.log("✓ Initialized with default data and saved to data.json");
+    }
   }
 
   private initializeDefaultData() {
@@ -195,6 +255,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const user: User = { ...insertUser, id };
     this.users.set(id, user);
+    await this.saveToFile();
     return user;
   }
 
@@ -215,6 +276,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const action: Action = { ...insertAction, id };
     this.actions.set(id, action);
+    await this.saveToFile();
     return action;
   }
 
@@ -223,11 +285,16 @@ export class MemStorage implements IStorage {
     if (!existing) return undefined;
     const updated: Action = { ...insertAction, id };
     this.actions.set(id, updated);
+    await this.saveToFile();
     return updated;
   }
 
   async deleteAction(id: string): Promise<boolean> {
-    return this.actions.delete(id);
+    const deleted = this.actions.delete(id);
+    if (deleted) {
+      await this.saveToFile();
+    }
+    return deleted;
   }
 
   // Weeks
@@ -247,6 +314,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const week: Week = { ...insertWeek, id, isActive: insertWeek.isActive ?? false };
     this.weeks.set(id, week);
+    await this.saveToFile();
     return week;
   }
 
@@ -254,6 +322,7 @@ export class MemStorage implements IStorage {
     this.weeks.forEach((week) => {
       week.isActive = false;
     });
+    await this.saveToFile();
   }
 
   async getInactiveWeeks(): Promise<Week[]> {
@@ -261,7 +330,11 @@ export class MemStorage implements IStorage {
   }
 
   async deleteWeek(weekId: string): Promise<boolean> {
-    return this.weeks.delete(weekId);
+    const deleted = this.weeks.delete(weekId);
+    if (deleted) {
+      await this.saveToFile();
+    }
+    return deleted;
   }
 
   // Drafted Actions
@@ -279,6 +352,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const draft: DraftedAction = { ...insertDraft, id };
     this.draftedActions.set(id, draft);
+    await this.saveToFile();
     return draft;
   }
 
@@ -288,6 +362,7 @@ export class MemStorage implements IStorage {
       .map(([id]) => id);
     
     toDelete.forEach((id) => this.draftedActions.delete(id));
+    await this.saveToFile();
   }
 
   async deleteDraftedActionsByWeek(weekId: string): Promise<void> {
@@ -296,6 +371,7 @@ export class MemStorage implements IStorage {
       .map(([id]) => id);
     
     toDelete.forEach((id) => this.draftedActions.delete(id));
+    await this.saveToFile();
   }
 
   // Completed Actions
@@ -313,6 +389,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const completed: CompletedAction = { ...insertCompleted, id };
     this.completedActions.set(id, completed);
+    await this.saveToFile();
     return completed;
   }
 
@@ -322,6 +399,7 @@ export class MemStorage implements IStorage {
       .map(([id]) => id);
     
     toDelete.forEach((id) => this.completedActions.delete(id));
+    await this.saveToFile();
   }
 
   async deleteCompletedActionsByWeek(weekId: string): Promise<void> {
@@ -330,6 +408,7 @@ export class MemStorage implements IStorage {
       .map(([id]) => id);
     
     toDelete.forEach((id) => this.completedActions.delete(id));
+    await this.saveToFile();
   }
 
   // Weekly Config
@@ -345,6 +424,7 @@ export class MemStorage implements IStorage {
       // Update existing config
       const updated: WeeklyConfig = { ...existing, ...insertConfig };
       this.weeklyConfigs.set(insertConfig.weekId, updated);
+      await this.saveToFile();
       return updated;
     } else {
       // Create new config
@@ -358,6 +438,7 @@ export class MemStorage implements IStorage {
         actionsSpecial: insertConfig.actionsSpecial ?? 0,
       };
       this.weeklyConfigs.set(insertConfig.weekId, config);
+      await this.saveToFile();
       return config;
     }
   }

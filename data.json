@@ -1,0 +1,287 @@
+{
+  "users": [
+    {
+      "id": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "name": "Lorenzo"
+    },
+    {
+      "id": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "name": "Stefano"
+    }
+  ],
+  "actions": [
+    {
+      "id": "ccaf88b5-669c-4dab-ac2a-a9dc0bd08ab3",
+      "name": "mal di culo da sgabello",
+      "points": 1
+    },
+    {
+      "id": "57915f05-82f9-497f-bc2b-16441628657f",
+      "name": "beve un bicchiere d'acqua",
+      "points": 1
+    },
+    {
+      "id": "14e41061-238f-4c00-b4ae-8dc49dd7962d",
+      "name": "doveva andare in palestra",
+      "points": 1
+    },
+    {
+      "id": "c55e80c5-5368-4e08-bac5-1207b2782286",
+      "name": "critica il profeta",
+      "points": 1
+    },
+    {
+      "id": "e49bf84b-3602-4873-8d9e-4d30be6e5410",
+      "name": "ti mostra o commenta il profilo di una figa",
+      "points": 1
+    },
+    {
+      "id": "34585900-bf07-4394-9e81-4865c3fd25e3",
+      "name": "beve almeno 3 monster",
+      "points": 1
+    },
+    {
+      "id": "d2b8c83a-9e14-4ef6-aa7c-88e01a9500f6",
+      "name": "mangia l'arrabbiata ai gamberetti",
+      "points": 1
+    },
+    {
+      "id": "e707b64a-57f2-4293-8375-9cdd182b82e0",
+      "name": "arriva tardi (post 10:00)",
+      "points": 1
+    },
+    {
+      "id": "178b8f61-08bf-4f91-b9a9-0c5ec7112a77",
+      "name": "parla di email sponsor",
+      "points": 1
+    },
+    {
+      "id": "fc90c18e-6352-43c5-bd88-a827c66710c1",
+      "name": "ha mal di testa",
+      "points": 1
+    },
+    {
+      "id": "0350ce79-68a6-479e-a6d3-53ec45f57a27",
+      "name": "si taglia i capelli",
+      "points": 1
+    },
+    {
+      "id": "7ad01027-782f-4af6-a053-9e6aa815a352",
+      "name": "beve caffè",
+      "points": 1
+    },
+    {
+      "id": "e5ef9a32-3d44-4f9d-96a5-470f3a3785c9",
+      "name": "esce con una figa",
+      "points": 1
+    },
+    {
+      "id": "1158dee2-2497-47ba-add9-ab48c9e47a5a",
+      "name": "si lamenta di uno dei suoi fanta",
+      "points": 1
+    },
+    {
+      "id": "dc76e8ce-9c6d-4147-9783-9e2b8aa8d8ad",
+      "name": "beve caffè mai",
+      "points": 2
+    },
+    {
+      "id": "b31ee663-b5bb-4ec2-9c03-238cd2a46258",
+      "name": "beve monster tutti i giorni",
+      "points": 2
+    },
+    {
+      "id": "c5398c13-7106-4ae5-aa87-f03d5f5d137b",
+      "name": "viene in ufficio tutti i giorni !!!",
+      "points": 2
+    },
+    {
+      "id": "716a356f-d53f-40fd-bfd9-abd28b799736",
+      "name": "mangia frutta o verdura",
+      "points": 2
+    },
+    {
+      "id": "e9871499-680a-4512-a0c3-b366d73f8aa1",
+      "name": "è andato o va allo stadio",
+      "points": 2
+    },
+    {
+      "id": "354731ee-02b9-421f-a3ad-09876426128f",
+      "name": "è andato o va al lago",
+      "points": 2
+    },
+    {
+      "id": "52b577bb-ff3b-4c17-a4c4-aa35d1f1ea64",
+      "name": "mal di pancia/stomaco",
+      "points": 2
+    },
+    {
+      "id": "b730a8c5-e052-42cf-86c1-4ed281fed8e4",
+      "name": "arriva un pacco in ufficio",
+      "points": 2
+    },
+    {
+      "id": "6570f3cb-f399-4db9-a76b-246550dbbcb1",
+      "name": "fa serata con quelli della Zeta",
+      "points": 2
+    },
+    {
+      "id": "5903daf3-216d-45ff-ada5-2e6655cd5202",
+      "name": "Vi devo raccontare",
+      "points": 2
+    },
+    {
+      "id": "8f03cf55-4694-4b9d-a117-16d636397da5",
+      "name": "Call con Guglielmo",
+      "points": 2
+    },
+    {
+      "id": "fda6c6da-cbfe-4687-a133-800c5bb8c503",
+      "name": "Rimane in bagno per più di 20 minuti",
+      "points": 2
+    },
+    {
+      "id": "55fcdeca-24de-4de4-905b-5a3aff957e38",
+      "name": "Cazziatone da Fede",
+      "points": 2
+    },
+    {
+      "id": "a252161c-611f-4342-8db0-ee3adc528336",
+      "name": "parla del viaggio in giappone",
+      "points": 2
+    },
+    {
+      "id": "191ca603-8609-46b2-acc7-e66010e644a8",
+      "name": "beve monster mai",
+      "points": 3
+    },
+    {
+      "id": "d1abbb4c-9d74-4495-a440-f7255d1a9f6b",
+      "name": "mangia una banana",
+      "points": 3
+    },
+    {
+      "id": "768e8df5-e837-4fd6-8b39-158cac90c7a7",
+      "name": "non ordina da mangiare",
+      "points": 3
+    },
+    {
+      "id": "778ebc1c-8371-4759-9820-bafa2c5e1ca3",
+      "name": "dice che deve sistemare la saletta",
+      "points": 3
+    },
+    {
+      "id": "7142eb55-ff52-4973-8ff9-74262fa2b33d",
+      "name": "dimentica qualcosa in ufficio",
+      "points": 3
+    },
+    {
+      "id": "bd7ee409-89a7-49cd-a01f-1db77727c291",
+      "name": "esce con una nuova figa",
+      "points": 3
+    },
+    {
+      "id": "9e2a1b2e-6b95-4a73-a522-5c5f74ff6676",
+      "name": "va a trovare o fanno visita parenti",
+      "points": 3
+    },
+    {
+      "id": "b603918d-63ba-4f02-949e-5a178e58202e",
+      "name": "prende Lore tutta la settimana",
+      "points": 3
+    },
+    {
+      "id": "3ed15b1b-43a5-480c-b908-18a95c901615",
+      "name": "torna a usare il poggia polso in ufficio",
+      "points": 3
+    },
+    {
+      "id": "c8a7f379-6dba-4eaa-8bc5-c099ff6fa30d",
+      "name": "è andato in palestra",
+      "points": 3
+    },
+    {
+      "id": "109b22c6-a49b-489c-9a54-032964320fff",
+      "name": "Guadagnerei di meno senza FantaLab",
+      "points": 3
+    },
+    {
+      "id": "da919c28-fb5c-4a49-8f60-14a4f8870f52",
+      "name": "beve caffè tutti i giorni",
+      "points": 3
+    },
+    {
+      "id": "423512d3-e724-4137-8e9a-ae066067f4ed",
+      "name": "aveva la febbre",
+      "points": 3
+    },
+    {
+      "id": "9630f38d-715c-46b5-ab0b-a41b2975d6b3",
+      "name": "dice che si segna una task per una cazzata",
+      "points": 3
+    },
+    {
+      "id": "bdd4398f-97e1-4876-87e7-9f80fa0c2824",
+      "name": "va a vedere il como",
+      "points": 3
+    },
+    {
+      "id": "37a880de-a7ed-40b3-9f12-25b47f85445f",
+      "name": "si dimentica le chiavi dell'ufficio",
+      "points": 3
+    },
+    {
+      "id": "93639d09-ec8d-4ab7-8269-1a06ce940cfd",
+      "name": "va in chiesa",
+      "points": 5
+    },
+    {
+      "id": "72b00ec2-8e08-4190-a3a2-82c2400a9a86",
+      "name": "formiche in casa",
+      "points": 5
+    },
+    {
+      "id": "41a3b566-9d32-4adf-aec8-4c09de901ae7",
+      "name": "litiga con un creator",
+      "points": 5
+    },
+    {
+      "id": "c7421539-c8ee-4c0b-b88c-2ae8152de31a",
+      "name": "Si riporta a casa la cassetta degli attrezzi",
+      "points": 5
+    },
+    {
+      "id": "519691f9-6df2-4d8d-96ab-edb905ce50cc",
+      "name": "problemi con l'auto",
+      "points": 5
+    },
+    {
+      "id": "85d282db-1819-4fdb-9632-2f88e37b2db9",
+      "name": "va a vedere la juve",
+      "points": 5
+    },
+    {
+      "id": "f00ec5a7-5699-4314-adbf-ba61f822fdc5",
+      "name": "conduce Calcio Franco",
+      "points": 5
+    },
+    {
+      "id": "125d84ae-a4eb-4970-be1f-8fa454db1595",
+      "name": "scopa",
+      "points": 5
+    }
+  ],
+  "weeks": [],
+  "draftedActions": [],
+  "completedActions": [],
+  "weeklyConfigs": [
+    {
+      "id": "7ab0b9cc-bc53-42dd-abb6-1b43b33b495a",
+      "weekId": "default",
+      "actions1": 2,
+      "actions2": 2,
+      "actions3": 1,
+      "actionsSpecial": 0
+    }
+  ]
+}
