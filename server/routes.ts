@@ -142,6 +142,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/weeks/history", async (req, res) => {
+    try {
+      const inactiveWeeks = await storage.getInactiveWeeks();
+      res.json(inactiveWeeks);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/weeks/:weekId", async (req, res) => {
+    try {
+      const weekId = req.params.weekId;
+      
+      // Delete all drafted actions for this week
+      await storage.deleteDraftedActionsByWeek(weekId);
+      
+      // Delete all completed actions for this week
+      await storage.deleteCompletedActionsByWeek(weekId);
+      
+      // Delete the week itself
+      const deleted = await storage.deleteWeek(weekId);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Week not found" });
+      }
+      
+      res.status(200).json({ message: "Week deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Drafted Actions
   app.get("/api/drafts/:weekId", async (req, res) => {
     try {
