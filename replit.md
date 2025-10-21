@@ -8,6 +8,12 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 **Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 21, 2025: Implemented JSON file persistence system
+  - All data (users, actions, weeks, drafts, completions, configs) saved to `data.json` in project root
+  - Automatic save after every data modification (create, update, delete operations)
+  - Automatic load from file on application startup
+  - Data persists across server restarts - no external database required
+  - Console logs show "✓ Data loaded from data.json" on startup or "✓ Initialized with default data" on first run
 - October 21, 2025: Implemented weekly history system
   - Added "Storico" button in top-right corner of Home page
   - Created Storico page (/storico) showing all concluded weeks
@@ -47,11 +53,12 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 ### Tech Stack
 - **Frontend:** React + TypeScript, Wouter (routing), TanStack Query (data fetching)
 - **Backend:** Express.js, TypeScript
-- **Storage:** In-memory storage (MemStorage)
+- **Storage:** File-based JSON persistence (data.json) - no external database required
 - **Styling:** Tailwind CSS + shadcn/ui components
 - **Fonts:** Inter (primary), JetBrains Mono (numeric/scores)
 
-### Database Schema (In-Memory Storage)
+### Data Schema (JSON File Storage)
+All data is stored in `data.json` with the following structure:
 - **users**: id, name
 - **actions**: id, name, points (1, 2, 3, or 5)
 - **weeks**: id, weekNumber, startDate, isActive
@@ -61,6 +68,8 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
   - Stores draft limits per point category
   - Can save default config with weekId="default" before starting a week
   - Backend endpoints: GET /api/config/:weekId, POST /api/config
+
+**Persistence:** File automatically saved after every create/update/delete operation. On server restart, data is loaded from `data.json`.
 
 ### Pages Structure
 1. **Home (/)**: Main dashboard showing:
