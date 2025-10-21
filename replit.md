@@ -8,6 +8,14 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 **Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 21, 2025: Reorganized Home and Admin UI for better configuration management
+  - Moved "Nuova Settimana" button from Admin to Home (center position between Draft and Azioni buttons)
+  - When active week exists, button changes to "Concludi" (red destructive variant)
+  - Added config limits preview in Home with colored badges (+1: blue, +2: green, +3: orange, +5: purple)
+  - Moved "Salva Configurazione" button in Admin to same row as "Gestione Draft" title
+  - Removed week status row and buttons from Admin config section
+  - Fixed bug: new weeks now inherit configuration from "default" config
+  - Config changes now immediately update preview in Home
 - October 21, 2025: Implemented action completion toggle system in Home page
   - Drafted actions are now clickable to toggle completion state (AZIONE AVVENUTA / AZIONE NON AVVENUTA)
   - Completed actions display colored left border matching their point value
@@ -42,17 +50,27 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
   - Backend endpoints: GET /api/config/:weekId, POST /api/config
 
 ### Pages Structure
-1. **Home (/)**: User selection screen (Lorenzo, Stefano, or Admin)
-2. **Actions (/actions)**: View and mark completed actions for the current week
-3. **Draft (/draft)**: Weekly draft interface - select actions based on admin-configured limits with mutual exclusion
-4. **Leaderboard (/leaderboard)**: Weekly and total season standings
-5. **Admin (/admin)**: Manage actions (add, edit, delete, change points) and configure weekly draft limits
+1. **Home (/)**: Main dashboard showing:
+   - Three action buttons: Draft config, Nuova Settimana/Concludi, Manage actions
+   - Config limits preview with colored badges
+   - User cards (Lorenzo, Stefano) with scores and drafted actions
+2. **Admin (/admin)**: Administrative panel with two tabs:
+   - **Draft config tab**: Configure weekly draft limits (disabled during active week)
+   - **Actions tab**: Manage actions (add, edit, delete, change points)
 
 ### Key Features
 - **Weekly draft system** with configurable limits per action category
+  - Default configuration stored with weekId="default"
+  - New weeks automatically inherit default configuration
+  - Config can be modified in Admin (disabled when week is active)
+  - Config limits preview displayed in Home with colored badges
+- **Home page controls**:
+  - "Nuova Settimana" button creates new week (changes to "Concludi" when week active)
+  - Config preview shows current limits (+1: blue, +2: green, +3: orange, +5: purple)
+  - User cards show total/weekly scores and drafted actions
 - **Admin panel** with week-aware UI:
-  - No active week: config inputs enabled, "Salva Configurazione" visible
-  - Active week: config locked (50% opacity, disabled), "Annulla Settimana" + "Concludi Settimana" buttons
+  - Draft config: Edit limits (disabled during active week), "Salva Configurazione" in header
+  - Actions management: Add, edit, delete actions with point values
 - **Action selection**: Both players can select the same actions (no opponent blocking)
 - **Drafted actions display**: After draft confirmation, selected actions appear under user cards on home
 - **Action completion tracking**:
@@ -66,7 +84,6 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 - **Fully responsive** design for mobile and desktop
 - **Dark mode support**
 - **50+ predefined actions** across 4 point categories
-- **Admin mode** for managing actions and weekly configurations
 
 ### Color Scheme
 - Primary (Blue): Headers, active states - hsl(212 100% 47%)

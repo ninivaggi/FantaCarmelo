@@ -78,6 +78,17 @@ export class MemStorage implements IStorage {
     this.users.set(lorenzo.id, lorenzo);
     this.users.set(stefano.id, stefano);
 
+    // Create default weekly configuration
+    const defaultConfig: WeeklyConfig = {
+      id: randomUUID(),
+      weekId: "default",
+      actions1: 2,
+      actions2: 2,
+      actions3: 1,
+      actionsSpecial: 0,
+    };
+    this.weeklyConfigs.set("default", defaultConfig);
+
     // Create default actions - +1 points
     const actions1 = [
       "mal di culo da sgabello",

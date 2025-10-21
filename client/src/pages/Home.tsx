@@ -163,6 +163,7 @@ export default function Home() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["/api/weeks"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/config"] });
       await queryClient.refetchQueries({ queryKey: ["/api/weeks/active"] });
       toast({
         title: "Nuova settimana creata!",
