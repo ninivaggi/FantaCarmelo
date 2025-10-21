@@ -291,28 +291,28 @@ export default function Home() {
 
     return (
       <div className="flex-1 space-y-2 sm:space-y-3" key={userName}>
-        <Card className={`p-3 sm:p-4 border-l-4 ${userColor.border}`} data-testid={`card-${userName.toLowerCase()}`}>
-          <div className="flex items-start gap-3">
-            <div className={`w-12 h-12 rounded-full ${userColor.bg} flex items-center justify-center flex-shrink-0`}>
-              <User className={`w-6 h-6 ${userColor.text}`} />
+        <Card className={`p-2 sm:p-4 border-l-4 ${userColor.border}`} data-testid={`card-${userName.toLowerCase()}`}>
+          <div className="flex items-start gap-2 sm:gap-3">
+            <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full ${userColor.bg} flex items-center justify-center flex-shrink-0`}>
+              <User className={`w-5 h-5 sm:w-6 sm:h-6 ${userColor.text}`} />
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-lg font-semibold text-foreground mb-2" data-testid={`text-${userName.toLowerCase()}-name`}>
+              <h2 className="text-base sm:text-lg font-semibold text-foreground mb-1 sm:mb-2 truncate" data-testid={`text-${userName.toLowerCase()}-name`}>
                 {userName}
               </h2>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">Totale:</span>
-                  <span className="text-sm font-mono font-semibold text-foreground" data-testid={`text-${userName.toLowerCase()}-total`}>
+              <div className="space-y-0.5 sm:space-y-1">
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground flex-shrink-0" />
+                  <span className="text-xs sm:text-sm text-muted-foreground">Totale:</span>
+                  <span className="text-xs sm:text-sm font-mono font-semibold text-foreground" data-testid={`text-${userName.toLowerCase()}-total`}>
                     {totalScore}
                   </span>
                 </div>
                 {activeWeek && (
-                  <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">Settimana:</span>
-                    <span className="text-sm font-mono font-semibold text-foreground" data-testid={`text-${userName.toLowerCase()}-weekly`}>
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    <Trophy className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground flex-shrink-0" />
+                    <span className="text-xs sm:text-sm text-muted-foreground">Settimana:</span>
+                    <span className="text-xs sm:text-sm font-mono font-semibold text-foreground" data-testid={`text-${userName.toLowerCase()}-weekly`}>
                       {weeklyScore}
                     </span>
                   </div>
@@ -323,8 +323,8 @@ export default function Home() {
         </Card>
         
         {!activeWeek ? (
-          <p className="text-sm text-muted-foreground text-center" data-testid={`text-${userName.toLowerCase()}-no-week`}>
-            Nessuna settimana attiva. Non ci sono azioni disponibili al momento.
+          <p className="text-[10px] sm:text-sm text-muted-foreground text-center leading-tight" data-testid={`text-${userName.toLowerCase()}-no-week`}>
+            Nessuna settimana attiva
           </p>
         ) : (
           <>
@@ -406,7 +406,7 @@ export default function Home() {
         </div>
 
         <div className="pt-4 sm:pt-8 border-t">
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch">
+          <div className="flex flex-row gap-2 sm:gap-4 items-stretch">
             {renderUserCard("Lorenzo")}
             {renderUserCard("Stefano")}
           </div>
