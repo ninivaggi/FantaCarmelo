@@ -272,10 +272,22 @@ export default function Home() {
     }
   };
 
+  const getUserDraftedActions = (userName: string) => {
+    if (!draftedActions || !actions) return [];
+    const userId = users?.find((u) => u.name === userName)?.id;
+    if (!userId) return [];
+    
+    const userDrafts = draftedActions.filter((da) => da.userId === userId);
+    return userDrafts
+      .map((draft) => actions.find((a) => a.id === draft.actionId))
+      .filter((a): a is Action => a !== undefined);
+  };
+
   const renderUserCard = (userName: string) => {
     const { totalScore, weeklyScore } = getUserScore(userName);
     const userColor = getUserColor(userName);
     const hasDrafted = userHasDrafted(userName);
+    const draftedActionsList = getUserDraftedActions(userName);
 
     return (
       <div className="flex-1 space-y-3" key={userName}>
@@ -315,16 +327,38 @@ export default function Home() {
             Nessuna settimana attiva. Non ci sono azioni disponibili al momento.
           </p>
         ) : (
-          <Button
-            variant="outline"
-            size="icon"
-            className="w-full"
-            onClick={() => openActionsDialog(userName)}
-            disabled={hasDrafted}
-            data-testid={`button-${userName.toLowerCase()}-actions`}
-          >
-            {hasDrafted ? <CheckCircle2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="icon"
+              className="w-full"
+              onClick={() => openActionsDialog(userName)}
+              disabled={hasDrafted}
+              data-testid={`button-${userName.toLowerCase()}-actions`}
+            >
+              {hasDrafted ? <CheckCircle2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+            </Button>
+            
+            {hasDrafted && draftedActionsList.length > 0 && (
+              <div className="space-y-2" data-testid={`list-${userName.toLowerCase()}-drafted-actions`}>
+                <p className="text-xs font-medium text-muted-foreground">Azioni selezionate:</p>
+                <div className="space-y-1">
+                  {draftedActionsList.map((action) => (
+                    <div
+                      key={action.id}
+                      className="flex items-center gap-2 p-2 rounded-md bg-muted/30 border border-border"
+                      data-testid={`drafted-action-${action.id}`}
+                    >
+                      <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs`}>
+                        +{action.points}
+                      </Badge>
+                      <span className="text-xs text-foreground flex-1">{action.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     );
