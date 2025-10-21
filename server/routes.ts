@@ -156,8 +156,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { weekId, actionIds } = req.body;
       
-      if (!weekId || !Array.isArray(actionIds) || actionIds.length !== 5) {
-        return res.status(400).json({ message: "Must provide weekId and exactly 5 actionIds" });
+      if (!weekId || !Array.isArray(actionIds)) {
+        return res.status(400).json({ message: "Must provide weekId and actionIds array" });
+      }
+
+      // Get week configuration to validate action count
+      const weekConfig = await storage.getWeeklyConfig(weekId);
+      if (!weekConfig) {
+        return res.status(400).json({ message: "Week configuration not found" });
+      }
+
+      const expectedTotal = weekConfig.actions1 + weekConfig.actions2 + weekConfig.actions3 + weekConfig.actionsSpecial;
+      if (actionIds.length !== expectedTotal) {
+        return res.status(400).json({ 
+          message: `Must select exactly ${expectedTotal} actions based on current configuration` 
+        });
       }
 
       // Get current user from request (in a real app, this would come from auth)
