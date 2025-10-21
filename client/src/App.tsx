@@ -9,6 +9,7 @@ import DraftPage from "@/pages/Draft";
 import LeaderboardPage from "@/pages/Leaderboard";
 import AdminPage from "@/pages/Admin";
 import UserProfilePage from "@/pages/UserProfile";
+import Storico from "@/pages/Storico";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/draft" component={DraftPage} />
       <Route path="/leaderboard" component={LeaderboardPage} />
       <Route path="/admin" component={AdminPage} />
+      <Route path="/storico" component={Storico} />
       <Route component={NotFound} />
     </Switch>
   );
