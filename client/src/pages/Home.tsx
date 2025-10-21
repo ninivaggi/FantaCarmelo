@@ -367,12 +367,12 @@ export default function Home() {
   const grouped = groupedActions();
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-2 sm:p-4">
-      <div className="w-full max-w-4xl space-y-4 sm:space-y-8">
-        <div className="text-center space-y-4 sm:space-y-6">
+    <div className="min-h-screen bg-background p-2 sm:p-4">
+      <div className="w-full max-w-4xl mx-auto space-y-4 sm:space-y-6">
+        <div className="text-center space-y-3 sm:space-y-4">
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground">Fanta Carmelo</h1>
           
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 md:gap-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4">
             <Button
               variant="outline"
               className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
@@ -380,17 +380,7 @@ export default function Home() {
               data-testid="button-go-to-config"
             >
               <Settings2 className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
-              <span className="text-[10px] sm:text-xs md:text-base leading-tight">Gestione Draft</span>
-            </Button>
-            
-            <Button
-              variant="outline"
-              className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
-              onClick={() => setLocation("/leaderboard")}
-              data-testid="button-go-to-leaderboard"
-            >
-              <Trophy className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
-              <span className="text-[10px] sm:text-xs md:text-base">Classifica</span>
+              <span className="text-[10px] sm:text-xs md:text-base leading-tight">Draft</span>
             </Button>
             
             <Button
@@ -400,12 +390,12 @@ export default function Home() {
               data-testid="button-go-to-manage-actions"
             >
               <ListChecks className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
-              <span className="text-[10px] sm:text-xs md:text-base leading-tight">Gestione Azioni</span>
+              <span className="text-[10px] sm:text-xs md:text-base leading-tight">Azioni</span>
             </Button>
           </div>
         </div>
 
-        <div className="pt-4 sm:pt-8 border-t">
+        <div className="border-t pt-3 sm:pt-4">
           <div className="flex flex-row gap-2 sm:gap-4 items-stretch">
             {renderUserCard("Lorenzo")}
             {renderUserCard("Stefano")}

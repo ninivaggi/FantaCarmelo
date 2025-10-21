@@ -327,7 +327,7 @@ export default function AdminPage() {
                     data-testid="button-create-week-admin"
                     className="text-xs sm:text-sm"
                   >
-                    Inizia Nuova Settimana
+                    Nuova Settimana
                   </Button>
                 )}
               </div>
