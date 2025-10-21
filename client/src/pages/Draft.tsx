@@ -279,8 +279,8 @@ export default function DraftPage() {
   const grouped = groupedActions();
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-background p-2 sm:p-4">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         <Button
           variant="ghost"
           onClick={() => setLocation("/")}
@@ -291,8 +291,8 @@ export default function DraftPage() {
         </Button>
         
         <div>
-          <h2 className="text-2xl font-semibold text-foreground mb-2">Draft Settimanale</h2>
-          <p className="text-sm text-muted-foreground">
+          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-1 sm:mb-2">Draft Settimanale</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Settimana {activeWeek.weekNumber} • Seleziona {DRAFT_LIMIT} azioni
           </p>
         </div>
@@ -300,20 +300,21 @@ export default function DraftPage() {
         {!userHasDrafted && (
           <>
             {/* Selection Summary */}
-            <Card className="p-4 bg-primary/5 border-primary/20">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
+            <Card className="p-3 sm:p-4 bg-primary/5 border-primary/20">
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {selectedActions.length} / {DRAFT_LIMIT} azioni selezionate
+                    <p className="text-xs sm:text-sm font-medium text-foreground">
+                      {selectedActions.length} / {DRAFT_LIMIT} azioni
                     </p>
                   </div>
                   <Button
                     onClick={handleSaveDraft}
                     disabled={selectedActions.length !== DRAFT_LIMIT || saveDraftMutation.isPending}
                     data-testid="button-save-draft"
+                    size="sm"
                   >
-                    Salva Draft
+                    Salva
                   </Button>
                 </div>
                 
@@ -375,9 +376,9 @@ export default function DraftPage() {
           
           return (
             <div key={points} className="space-y-2">
-              <h3 className="text-lg font-medium text-foreground">
+              <h3 className="text-base sm:text-lg font-medium text-foreground">
                 Azioni +{points} {points === "5" && "⭐ SPECIAL"}
-                <span className="ml-2 text-sm text-muted-foreground font-normal">
+                <span className="ml-2 text-xs sm:text-sm text-muted-foreground font-normal">
                   (seleziona {limit})
                 </span>
               </h3>
@@ -393,7 +394,7 @@ export default function DraftPage() {
                       onClick={() => canSelect && toggleAction(action.id)}
                       data-testid={`draft-action-${action.id}`}
                     >
-                      <div className="p-4 flex items-center gap-4 min-h-16">
+                      <div className="p-2 sm:p-4 flex items-center gap-2 sm:gap-4 min-h-12 sm:min-h-16">
                         <div className="flex-shrink-0">
                           {action.isSelected ? (
                             <CheckCircle2 className="w-6 h-6 text-primary" />
@@ -406,19 +407,19 @@ export default function DraftPage() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-base text-foreground break-words">{action.name}</p>
+                          <p className="text-xs sm:text-base text-foreground break-words">{action.name}</p>
                           {action.isSelectedByOpponent && (
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
                               Già scelta dall'avversario
                             </p>
                           )}
                           {!action.canSelectMore && !action.isSelected && !action.isSelectedByOpponent && !userHasDrafted && (
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
                               Limite raggiunto per questa categoria
                             </p>
                           )}
                         </div>
-                        <Badge className={`${getPointBadgeColor(action.points)} font-mono flex-shrink-0`}>
+                        <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs flex-shrink-0`}>
                           +{action.points}
                         </Badge>
                       </div>

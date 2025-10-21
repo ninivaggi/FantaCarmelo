@@ -139,7 +139,7 @@ export default function ActionsPage() {
 
   if (weekLoading || actionsLoading) {
     return (
-      <div className="min-h-screen bg-background p-4">
+      <div className="min-h-screen bg-background p-2 sm:p-4">
         <div className="max-w-4xl mx-auto space-y-4">
           <Button
             variant="ghost"
@@ -159,7 +159,7 @@ export default function ActionsPage() {
 
   if (!activeWeek) {
     return (
-      <div className="min-h-screen bg-background p-4">
+      <div className="min-h-screen bg-background p-2 sm:p-4">
         <div className="max-w-4xl mx-auto space-y-4">
           <Button
             variant="ghost"
@@ -169,8 +169,8 @@ export default function ActionsPage() {
             <ArrowLeft className="w-4 h-4 mr-2" />
             Indietro
           </Button>
-          <Card className="p-6 text-center">
-            <p className="text-muted-foreground">
+          <Card className="p-4 sm:p-6 text-center">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Nessuna settimana attiva. Vai alla pagina Draft per iniziare una nuova settimana.
             </p>
           </Card>
@@ -182,8 +182,8 @@ export default function ActionsPage() {
   const grouped = groupedActions();
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-background p-2 sm:p-4">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         <Button
           variant="ghost"
           onClick={() => setLocation("/")}
@@ -194,15 +194,15 @@ export default function ActionsPage() {
         </Button>
         
         <div>
-          <h2 className="text-2xl font-semibold text-foreground mb-2">Azioni Settimanali</h2>
-          <p className="text-sm text-muted-foreground">
+          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-1 sm:mb-2">Azioni Settimanali</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Settimana {activeWeek.weekNumber} • Seleziona le azioni completate da Carmelo
           </p>
         </div>
 
         {Object.entries(grouped).map(([points, actions]) => (
           <div key={points} className="space-y-2">
-            <h3 className="text-lg font-medium text-foreground">
+            <h3 className="text-base sm:text-lg font-medium text-foreground">
               Azioni +{points} {points === "5" && "⭐ SPECIAL"}
             </h3>
             <div className="space-y-2">
@@ -214,7 +214,7 @@ export default function ActionsPage() {
                   } ${!action.canComplete && !action.isCompleted ? "opacity-50" : ""}`}
                   data-testid={`action-${action.id}`}
                 >
-                  <div className="p-4 flex items-center gap-4 min-h-16">
+                  <div className="p-2 sm:p-4 flex items-center gap-2 sm:gap-4 min-h-12 sm:min-h-16">
                     <div className="flex-shrink-0">
                       {action.canComplete || action.isCompleted ? (
                         <Checkbox
@@ -232,19 +232,19 @@ export default function ActionsPage() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-base text-foreground">{action.name}</p>
+                      <p className="text-xs sm:text-base text-foreground break-words">{action.name}</p>
                       {action.isDraftedByOpponent && (
-                        <p className="text-xs text-muted-foreground mt-1">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
                           Scelta dall'avversario
                         </p>
                       )}
                       {!action.isDrafted && !action.isDraftedByOpponent && (
-                        <p className="text-xs text-muted-foreground mt-1">
+                        <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
                           Non scelta nel draft
                         </p>
                       )}
                     </div>
-                    <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
+                    <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs flex-shrink-0`}>
                       +{action.points}
                     </Badge>
                   </div>

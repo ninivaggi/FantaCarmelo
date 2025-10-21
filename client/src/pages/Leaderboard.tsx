@@ -74,7 +74,7 @@ export default function LeaderboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background p-4">
+      <div className="min-h-screen bg-background p-2 sm:p-4">
         <div className="max-w-4xl mx-auto space-y-4">
           <Button
             variant="ghost"
@@ -93,8 +93,8 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-background p-2 sm:p-4">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         <Button
           variant="ghost"
           onClick={() => setLocation("/")}
@@ -105,28 +105,28 @@ export default function LeaderboardPage() {
         </Button>
         
         <div>
-          <h2 className="text-2xl font-semibold text-foreground mb-2">Classifica</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-1 sm:mb-2">Classifica</h2>
           {activeWeek && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Settimana {activeWeek.weekNumber}
             </p>
           )}
         </div>
 
         <Tabs value={view} onValueChange={(v) => setView(v as "weekly" | "total")}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="weekly" data-testid="tab-weekly">
+          <TabsList className="grid w-full grid-cols-2 h-9 sm:h-10">
+            <TabsTrigger value="weekly" data-testid="tab-weekly" className="text-xs sm:text-sm">
               Settimanale
             </TabsTrigger>
-            <TabsTrigger value="total" data-testid="tab-total">
+            <TabsTrigger value="total" data-testid="tab-total" className="text-xs sm:text-sm">
               Totale Stagione
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="weekly" className="space-y-4 mt-6">
+          <TabsContent value="weekly" className="space-y-3 sm:space-y-4 mt-4 sm:mt-6">
             {!activeWeek ? (
-              <Card className="p-6 text-center" data-testid="no-weekly-data">
-                <p className="text-muted-foreground">
+              <Card className="p-4 sm:p-6 text-center" data-testid="no-weekly-data">
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   Nessun dato disponibile. Inizia una nuova settimana nella pagina Draft.
                 </p>
               </Card>
@@ -136,15 +136,15 @@ export default function LeaderboardPage() {
                 return (
                   <Card
                     key={score.userId}
-                    className={`p-6 ${index === 0 ? "border-secondary shadow-md" : ""}`}
+                    className={`p-4 sm:p-6 ${index === 0 ? "border-secondary shadow-md" : ""}`}
                     data-testid={`leaderboard-weekly-${score.userName}`}
                   >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          {index === 0 && <Trophy className="w-6 h-6 text-secondary" />}
-                          <div>
-                            <h3 className="text-lg font-medium text-foreground">
+                    <div className="space-y-3 sm:space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                          {index === 0 && <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-secondary flex-shrink-0" />}
+                          <div className="min-w-0">
+                            <h3 className="text-base sm:text-lg font-medium text-foreground truncate">
                               {score.userName}
                             </h3>
                             <p className="text-sm text-muted-foreground">

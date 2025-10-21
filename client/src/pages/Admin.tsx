@@ -273,8 +273,8 @@ export default function AdminPage() {
     parseInt(config1) + parseInt(config2) + parseInt(config3) + parseInt(configSpecial);
 
   return (
-    <div className="min-h-screen bg-background p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen bg-background p-2 sm:p-4">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
         <Button
           variant="ghost"
           onClick={() => setLocation("/")}
@@ -285,10 +285,10 @@ export default function AdminPage() {
         </Button>
 
         <Tabs defaultValue={tabFromUrl} className="w-full">
-          <TabsContent value="config" className="space-y-6">
-            <h2 className="text-2xl font-bold text-foreground">Gestione Draft</h2>
+          <TabsContent value="config" className="space-y-4 sm:space-y-6">
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground">Gestione Draft</h2>
 
-            <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
               <div className="text-sm font-medium text-muted-foreground">
                 {activeWeek ? (
                   <span data-testid="text-week-status">Settimana {activeWeek.weekNumber} attiva</span>
@@ -297,7 +297,7 @@ export default function AdminPage() {
                 )}
               </div>
               
-              <div className="flex gap-2">
+              <div className="flex gap-1.5 sm:gap-2 flex-wrap">
                 {activeWeek ? (
                   <>
                     <Button
@@ -305,16 +305,18 @@ export default function AdminPage() {
                       onClick={() => endWeekMutation.mutate()}
                       disabled={endWeekMutation.isPending}
                       data-testid="button-cancel-week"
+                      className="text-xs sm:text-sm"
                     >
-                      Annulla Settimana
+                      Annulla
                     </Button>
                     <Button
                       variant="destructive"
                       onClick={() => endWeekMutation.mutate()}
                       disabled={endWeekMutation.isPending}
                       data-testid="button-end-week"
+                      className="text-xs sm:text-sm"
                     >
-                      Concludi Settimana
+                      Concludi
                     </Button>
                   </>
                 ) : (
@@ -323,6 +325,7 @@ export default function AdminPage() {
                     onClick={() => newWeekMutation.mutate()}
                     disabled={newWeekMutation.isPending}
                     data-testid="button-create-week-admin"
+                    className="text-xs sm:text-sm"
                   >
                     Inizia Nuova Settimana
                   </Button>
@@ -330,18 +333,18 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <Card className={`p-6 ${activeWeek ? "opacity-50" : ""}`}>
-              <div className="space-y-6">
+            <Card className={`p-3 sm:p-6 ${activeWeek ? "opacity-50" : ""}`}>
+              <div className="space-y-4 sm:space-y-6">
                 <div>
-                  <h3 className="text-lg font-medium text-foreground mb-2">
+                  <h3 className="text-base sm:text-lg font-medium text-foreground mb-1 sm:mb-2">
                     Limiti Draft Settimanale
                   </h3>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     Imposta il numero di azioni che ogni giocatore può scegliere per categoria
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="config-1">Azioni da 1 punto</Label>
                     <Input
@@ -410,9 +413,9 @@ export default function AdminPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="actions" className="space-y-6">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
+          <TabsContent value="actions" className="space-y-4 sm:space-y-6">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Gestisci le azioni disponibili nel gioco
               </p>
               <Button
@@ -422,28 +425,29 @@ export default function AdminPage() {
                   setShowAddDialog(true);
                 }}
                 data-testid="button-add-action"
+                size="sm"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Nuova Azione
+                Nuova
               </Button>
             </div>
 
             {Object.entries(grouped).map(([points, actions]) => (
               <div key={points} className="space-y-2">
-                <h3 className="text-lg font-medium text-foreground">
+                <h3 className="text-base sm:text-lg font-medium text-foreground">
                   Azioni +{points} {points === "5" && "⭐ SPECIAL"}
                 </h3>
                 <div className="space-y-2">
                   {actions.map((action: Action) => (
-                    <Card key={action.id} className="p-4">
-                      <div className="flex items-center gap-4">
+                    <Card key={action.id} className="p-2 sm:p-4">
+                      <div className="flex items-center gap-2 sm:gap-4">
                         <div className="flex-1 min-w-0">
-                          <p className="text-base text-foreground">{action.name}</p>
+                          <p className="text-xs sm:text-base text-foreground break-words">{action.name}</p>
                         </div>
-                        <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
+                        <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs flex-shrink-0`}>
                           +{action.points}
                         </Badge>
-                        <div className="flex gap-2">
+                        <div className="flex gap-1 sm:gap-2 flex-shrink-0">
                           <Button
                             size="icon"
                             variant="ghost"

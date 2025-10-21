@@ -290,8 +290,8 @@ export default function Home() {
     const draftedActionsList = getUserDraftedActions(userName);
 
     return (
-      <div className="flex-1 space-y-3" key={userName}>
-        <Card className={`p-4 border-l-4 ${userColor.border}`} data-testid={`card-${userName.toLowerCase()}`}>
+      <div className="flex-1 space-y-2 sm:space-y-3" key={userName}>
+        <Card className={`p-3 sm:p-4 border-l-4 ${userColor.border}`} data-testid={`card-${userName.toLowerCase()}`}>
           <div className="flex items-start gap-3">
             <div className={`w-12 h-12 rounded-full ${userColor.bg} flex items-center justify-center flex-shrink-0`}>
               <User className={`w-6 h-6 ${userColor.text}`} />
@@ -340,19 +340,19 @@ export default function Home() {
             </Button>
             
             {hasDrafted && draftedActionsList.length > 0 && (
-              <div className="space-y-2" data-testid={`list-${userName.toLowerCase()}-drafted-actions`}>
-                <p className="text-xs font-medium text-muted-foreground">Azioni selezionate:</p>
+              <div className="space-y-1.5 sm:space-y-2" data-testid={`list-${userName.toLowerCase()}-drafted-actions`}>
+                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground">Azioni selezionate:</p>
                 <div className="space-y-1">
                   {draftedActionsList.map((action) => (
                     <div
                       key={action.id}
-                      className="flex items-center gap-2 p-2 rounded-md bg-muted/30 border border-border"
+                      className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-md bg-muted/30 border border-border"
                       data-testid={`drafted-action-${action.id}`}
                     >
-                      <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs`}>
+                      <Badge className={`${getPointBadgeColor(action.points)} font-mono text-[10px] sm:text-xs flex-shrink-0`}>
                         +{action.points}
                       </Badge>
-                      <span className="text-xs text-foreground flex-1">{action.name}</span>
+                      <span className="text-[10px] sm:text-xs text-foreground flex-1 break-words leading-tight">{action.name}</span>
                     </div>
                   ))}
                 </div>
@@ -367,46 +367,46 @@ export default function Home() {
   const grouped = groupedActions();
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-4xl space-y-8">
-        <div className="text-center space-y-6">
-          <h1 className="text-4xl font-bold text-foreground">Fanta Carmelo</h1>
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-2 sm:p-4">
+      <div className="w-full max-w-4xl space-y-4 sm:space-y-8">
+        <div className="text-center space-y-4 sm:space-y-6">
+          <h1 className="text-3xl sm:text-4xl font-bold text-foreground">Fanta Carmelo</h1>
           
-          <div className="grid grid-cols-3 gap-2 md:gap-4 max-w-3xl mx-auto">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 md:gap-4">
             <Button
               variant="outline"
-              className="h-20 flex flex-col gap-1 md:gap-2 px-2 md:px-4"
+              className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
               onClick={() => setLocation("/admin?tab=config")}
               data-testid="button-go-to-config"
             >
-              <Settings2 className="w-5 h-5 md:w-6 md:h-6" />
-              <span className="text-xs md:text-base">Gestione Draft</span>
+              <Settings2 className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
+              <span className="text-[10px] sm:text-xs md:text-base leading-tight">Gestione Draft</span>
             </Button>
             
             <Button
               variant="outline"
-              className="h-20 flex flex-col gap-1 md:gap-2 px-2 md:px-4"
+              className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
               onClick={() => setLocation("/leaderboard")}
               data-testid="button-go-to-leaderboard"
             >
-              <Trophy className="w-5 h-5 md:w-6 md:h-6" />
-              <span className="text-xs md:text-base">Classifica</span>
+              <Trophy className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
+              <span className="text-[10px] sm:text-xs md:text-base">Classifica</span>
             </Button>
             
             <Button
               variant="outline"
-              className="h-20 flex flex-col gap-1 md:gap-2 px-2 md:px-4"
+              className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
               onClick={() => setLocation("/admin?tab=actions")}
               data-testid="button-go-to-manage-actions"
             >
-              <ListChecks className="w-5 h-5 md:w-6 md:h-6" />
-              <span className="text-xs md:text-base">Gestione Azioni</span>
+              <ListChecks className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
+              <span className="text-[10px] sm:text-xs md:text-base leading-tight">Gestione Azioni</span>
             </Button>
           </div>
         </div>
 
-        <div className="pt-8 border-t">
-          <div className="flex flex-row gap-4 items-start max-w-2xl mx-auto">
+        <div className="pt-4 sm:pt-8 border-t">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch">
             {renderUserCard("Lorenzo")}
             {renderUserCard("Stefano")}
           </div>
@@ -414,16 +414,16 @@ export default function Home() {
       </div>
 
       <Dialog open={!!openDialog} onOpenChange={(open) => !open && setOpenDialog(null)}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-[calc(100vw-1rem)] sm:max-w-2xl md:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Seleziona Azioni per {openDialog}</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-base sm:text-lg">Seleziona Azioni per {openDialog}</DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
               Scegli le azioni che vuoi completare questa settimana. Seleziona {DRAFT_LIMIT} azioni totali.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-2">
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               <Badge variant="outline">
                 +1: {selectedCounts[1]}/{limits[1]}
               </Badge>
@@ -448,27 +448,27 @@ export default function Home() {
               
               return (
                 <div key={points} className="space-y-2">
-                  <h3 className="text-lg font-medium text-foreground">
+                  <h3 className="text-base sm:text-lg font-medium text-foreground">
                     Azioni +{points} {points === "5" && "⭐ SPECIAL"}
                   </h3>
                   <div className="space-y-2">
                     {actions.map((action: ActionWithDraftStatus) => (
                       <Card
                         key={action.id}
-                        className={`p-4 border-l-4 ${getPointColor(action.points)}`}
+                        className={`p-2 sm:p-4 border-l-4 ${getPointColor(action.points)}`}
                         data-testid={`dialog-action-${action.id}`}
                       >
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2 sm:gap-4">
                           <Checkbox
                             checked={action.isSelected}
                             disabled={!action.canSelectMore && !action.isSelected}
                             onCheckedChange={() => toggleAction(action.id)}
                             data-testid={`dialog-checkbox-${action.id}`}
                           />
-                          <div className="flex-1">
-                            <p className="font-medium text-foreground">{action.name}</p>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-foreground text-xs sm:text-sm break-words">{action.name}</p>
                           </div>
-                          <Badge className={`${getPointBadgeColor(action.points)} font-mono`}>
+                          <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs flex-shrink-0`}>
                             +{action.points}
                           </Badge>
                         </div>
