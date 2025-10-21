@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { User, Trophy, Settings2, ListChecks, Plus, CheckCircle2, Circle, Lock } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Action, DraftedAction, Week, WeeklyConfig } from "@shared/schema";
+import type { Action, DraftedAction, Week, WeeklyConfig, CompletedAction } from "@shared/schema";
 
 interface TotalScoreData {
   userId: string;
@@ -82,6 +82,11 @@ export default function Home() {
     queryKey: ["/api/users"],
   });
 
+  const { data: completedActions } = useQuery<CompletedAction[]>({
+    queryKey: ["/api/completed", activeWeek?.id],
+    enabled: !!activeWeek,
+  });
+
   const saveDraftMutation = useMutation({
     mutationFn: async ({ userName, actionIds }: { userName: string; actionIds: string[] }) => {
       // Set currentUser temporarily for the draft
@@ -105,6 +110,39 @@ export default function Home() {
         title: "Draft salvato!",
         description: "Le azioni sono state selezionate con successo.",
       });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const toggleCompletedMutation = useMutation({
+    mutationFn: async ({ userName, actionId, isCompleted }: { userName: string; actionId: string; isCompleted: boolean }) => {
+      const prevUser = localStorage.getItem("currentUser");
+      localStorage.setItem("currentUser", userName);
+      
+      const result = isCompleted
+        ? await apiRequest("DELETE", "/api/completed", {
+            weekId: activeWeek!.id,
+            actionId,
+          })
+        : await apiRequest("POST", "/api/completed", {
+            weekId: activeWeek!.id,
+            actionId,
+          });
+      
+      if (prevUser) {
+        localStorage.setItem("currentUser", prevUser);
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/completed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/scores"] });
     },
     onError: (error: Error) => {
       toast({
@@ -283,6 +321,18 @@ export default function Home() {
       .filter((a): a is Action => a !== undefined);
   };
 
+  const isActionCompleted = (userName: string, actionId: string) => {
+    if (!completedActions) return false;
+    const userId = users?.find((u) => u.name === userName)?.id;
+    if (!userId) return false;
+    return completedActions.some((ca) => ca.userId === userId && ca.actionId === actionId);
+  };
+
+  const handleToggleAction = (userName: string, actionId: string) => {
+    const isCompleted = isActionCompleted(userName, actionId);
+    toggleCompletedMutation.mutate({ userName, actionId, isCompleted });
+  };
+
   const renderUserCard = (userName: string) => {
     const { totalScore, weeklyScore } = getUserScore(userName);
     const userColor = getUserColor(userName);
@@ -343,18 +393,24 @@ export default function Home() {
               <div className="space-y-1.5 sm:space-y-2" data-testid={`list-${userName.toLowerCase()}-drafted-actions`}>
                 <p className="text-[10px] sm:text-xs font-medium text-muted-foreground">Azioni selezionate:</p>
                 <div className="space-y-1">
-                  {draftedActionsList.map((action) => (
-                    <div
-                      key={action.id}
-                      className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-md bg-muted/30 border border-border"
-                      data-testid={`drafted-action-${action.id}`}
-                    >
-                      <Badge className={`${getPointBadgeColor(action.points)} font-mono text-[10px] sm:text-xs flex-shrink-0`}>
-                        +{action.points}
-                      </Badge>
-                      <span className="text-[10px] sm:text-xs text-foreground flex-1 break-words leading-tight">{action.name}</span>
-                    </div>
-                  ))}
+                  {draftedActionsList.map((action) => {
+                    const isCompleted = isActionCompleted(userName, action.id);
+                    const borderClass = isCompleted ? `border-l-4 ${getPointColor(action.points)}` : '';
+                    
+                    return (
+                      <div
+                        key={action.id}
+                        onClick={() => handleToggleAction(userName, action.id)}
+                        className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-md bg-muted/30 border border-border cursor-pointer hover-elevate active-elevate-2 transition-all ${borderClass}`}
+                        data-testid={`drafted-action-${action.id}`}
+                      >
+                        <Badge className={`${getPointBadgeColor(action.points)} font-mono text-[10px] sm:text-xs flex-shrink-0`}>
+                          +{action.points}
+                        </Badge>
+                        <span className="text-[10px] sm:text-xs text-foreground flex-1 break-words leading-tight">{action.name}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
