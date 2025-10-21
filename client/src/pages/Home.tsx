@@ -596,28 +596,31 @@ export default function Home() {
                     Azioni +{points} {points === "5" && "⭐ SPECIAL"}
                   </h3>
                   <div className="space-y-2">
-                    {actions.map((action: ActionWithDraftStatus) => (
-                      <Card
-                        key={action.id}
-                        className={`p-2 sm:p-4 border-l-4 ${getPointColor(action.points)}`}
-                        data-testid={`dialog-action-${action.id}`}
-                      >
-                        <div className="flex items-center gap-2 sm:gap-4">
-                          <Checkbox
-                            checked={action.isSelected}
-                            disabled={!action.canSelectMore && !action.isSelected}
-                            onCheckedChange={() => toggleAction(action.id)}
-                            data-testid={`dialog-checkbox-${action.id}`}
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-foreground text-xs sm:text-sm break-words">{action.name}</p>
-                          </div>
+                    {actions.map((action: ActionWithDraftStatus) => {
+                      const isDisabled = !action.canSelectMore && !action.isSelected;
+                      return (
+                        <Card
+                          key={action.id}
+                          className={`p-2 sm:p-4 border-l-4 ${getPointColor(action.points)} ${isDisabled ? 'opacity-50' : ''}`}
+                          data-testid={`dialog-action-${action.id}`}
+                        >
+                          <div className="flex items-center gap-2 sm:gap-4">
+                            <Checkbox
+                              checked={action.isSelected}
+                              disabled={isDisabled}
+                              onCheckedChange={() => toggleAction(action.id)}
+                              data-testid={`dialog-checkbox-${action.id}`}
+                            />
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-foreground text-xs sm:text-sm break-words">{action.name}</p>
+                            </div>
                           <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs flex-shrink-0`}>
                             +{action.points}
                           </Badge>
                         </div>
                       </Card>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               );
