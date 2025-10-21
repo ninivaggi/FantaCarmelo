@@ -8,6 +8,11 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 **Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 21, 2025: Implemented action completion toggle system in Home page
+  - Drafted actions are now clickable to toggle completion state (AZIONE AVVENUTA / AZIONE NON AVVENUTA)
+  - Completed actions display colored left border matching their point value
+  - Scores automatically update to reflect only completed actions
+  - State persists across page refreshes
 - October 21, 2025: Implemented weekly configuration system with backend storage and API endpoints
 - October 21, 2025: Enhanced Admin page with week-aware UI (locked config during active weeks, dual buttons)
 - October 21, 2025: Simplified action selection dialog UI (single checkbox instead of double indicators)
@@ -50,9 +55,14 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
   - Active week: config locked (50% opacity, disabled), "Annulla Settimana" + "Concludi Settimana" buttons
 - **Action selection**: Both players can select the same actions (no opponent blocking)
 - **Drafted actions display**: After draft confirmation, selected actions appear under user cards on home
+- **Action completion tracking**:
+  - Click drafted actions to toggle between AZIONE AVVENUTA (completed) and AZIONE NON AVVENUTA (not completed)
+  - Completed actions show colored left border matching point value (blue=+1, green=+2, orange=+3, purple=+5)
+  - Non-completed actions have no colored border
+  - Scores automatically update based on completed actions only
 - **Single checkbox UI**: Clean action selection interface (removed duplicate selection indicators)
 - **Point tracking**: actions worth +1, +2, +3, or +5 points
-- **Real-time scoring updates**
+- **Real-time scoring updates** that reflect only completed actions
 - **Fully responsive** design for mobile and desktop
 - **Dark mode support**
 - **50+ predefined actions** across 4 point categories
