@@ -114,6 +114,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isActive: true,
       });
 
+      // Copy configuration from "default" to the new week (if it exists)
+      const defaultConfig = await storage.getWeeklyConfig("default");
+      if (defaultConfig) {
+        await storage.createOrUpdateWeeklyConfig({
+          weekId: newWeek.id,
+          actions1: defaultConfig.actions1,
+          actions2: defaultConfig.actions2,
+          actions3: defaultConfig.actions3,
+          actionsSpecial: defaultConfig.actionsSpecial,
+        });
+      }
+
       res.status(201).json(newWeek);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
