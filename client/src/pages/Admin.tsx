@@ -286,51 +286,16 @@ export default function AdminPage() {
 
         <Tabs defaultValue={tabFromUrl} className="w-full">
           <TabsContent value="config" className="space-y-4 sm:space-y-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-foreground">Gestione Draft</h2>
-
             <div className="flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
-              <div className="text-sm font-medium text-muted-foreground">
-                {activeWeek ? (
-                  <span data-testid="text-week-status">Settimana {activeWeek.weekNumber} attiva</span>
-                ) : (
-                  <span data-testid="text-week-status">Settimana appena conclusa</span>
-                )}
-              </div>
-              
-              <div className="flex gap-1.5 sm:gap-2 flex-wrap">
-                {activeWeek ? (
-                  <>
-                    <Button
-                      variant="outline"
-                      onClick={() => endWeekMutation.mutate()}
-                      disabled={endWeekMutation.isPending}
-                      data-testid="button-cancel-week"
-                      className="text-xs sm:text-sm"
-                    >
-                      Annulla
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      onClick={() => endWeekMutation.mutate()}
-                      disabled={endWeekMutation.isPending}
-                      data-testid="button-end-week"
-                      className="text-xs sm:text-sm"
-                    >
-                      Concludi
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    variant="default"
-                    onClick={() => newWeekMutation.mutate()}
-                    disabled={newWeekMutation.isPending}
-                    data-testid="button-create-week-admin"
-                    className="text-xs sm:text-sm"
-                  >
-                    Nuova Settimana
-                  </Button>
-                )}
-              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Gestione Draft</h2>
+              <Button
+                onClick={handleSaveConfig}
+                disabled={saveConfigMutation.isPending || !!activeWeek}
+                data-testid="button-save-config"
+                size="sm"
+              >
+                {saveConfigMutation.isPending ? "Salvataggio..." : "Salva Configurazione"}
+              </Button>
             </div>
 
             <Card className={`p-3 sm:p-6 ${activeWeek ? "opacity-50" : ""}`}>
@@ -397,18 +362,6 @@ export default function AdminPage() {
                     />
                   </div>
                 </div>
-
-                {!activeWeek && (
-                  <div className="pt-4 border-t flex justify-end">
-                    <Button
-                      onClick={handleSaveConfig}
-                      disabled={saveConfigMutation.isPending}
-                      data-testid="button-save-config"
-                    >
-                      {saveConfigMutation.isPending ? "Salvataggio..." : "Salva Configurazione"}
-                    </Button>
-                  </div>
-                )}
               </div>
             </Card>
           </TabsContent>

@@ -78,6 +78,10 @@ export default function Home() {
     enabled: !!activeWeek,
   });
 
+  const { data: defaultConfig } = useQuery<WeeklyConfig>({
+    queryKey: ["/api/config", "default"],
+  });
+
   const { data: users } = useQuery<Array<{ id: string; name: string }>>({
     queryKey: ["/api/users"],
   });
@@ -153,6 +157,49 @@ export default function Home() {
     },
   });
 
+  const newWeekMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/weeks/new", {});
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/weeks"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/weeks/active"] });
+      toast({
+        title: "Nuova settimana creata!",
+        description: "I giocatori possono ora selezionare le loro azioni.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const endWeekMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/weeks/end", {});
+    },
+    onSuccess: async () => {
+      queryClient.setQueryData(["/api/weeks/active"], null);
+      await queryClient.invalidateQueries({ queryKey: ["/api/weeks"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/weeks/active"] });
+      toast({
+        title: "Settimana conclusa!",
+        description: "I punteggi sono stati salvati.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const getUserScore = (userName: string) => {
     const totalScore = totalScores?.find((s) => s.userName === userName)?.totalScore || 0;
     const weeklyScore = weeklyScores?.find((s) => s.userName === userName)?.weeklyScore || 0;
@@ -197,12 +244,13 @@ export default function Home() {
 
   const selectedCounts = getSelectedCountByPoints();
   
-  const limits = weeklyConfig
+  const currentConfig = weeklyConfig || defaultConfig;
+  const limits = currentConfig
     ? {
-        1: weeklyConfig.actions1,
-        2: weeklyConfig.actions2,
-        3: weeklyConfig.actions3,
-        5: weeklyConfig.actionsSpecial,
+        1: currentConfig.actions1,
+        2: currentConfig.actions2,
+        3: currentConfig.actions3,
+        5: currentConfig.actionsSpecial,
       }
     : { 1: 2, 2: 2, 3: 1, 5: 0 };
 
@@ -428,7 +476,7 @@ export default function Home() {
         <div className="text-center space-y-3 sm:space-y-4">
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground">Fanta Carmelo</h1>
           
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 md:gap-4">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4">
             <Button
               variant="outline"
               className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
@@ -438,6 +486,30 @@ export default function Home() {
               <Settings2 className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
               <span className="text-[10px] sm:text-xs md:text-base leading-tight">Draft</span>
             </Button>
+            
+            {activeWeek ? (
+              <Button
+                variant="destructive"
+                className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
+                onClick={() => endWeekMutation.mutate()}
+                disabled={endWeekMutation.isPending}
+                data-testid="button-end-week-home"
+              >
+                <Trophy className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
+                <span className="text-[10px] sm:text-xs md:text-base leading-tight">Concludi</span>
+              </Button>
+            ) : (
+              <Button
+                variant="default"
+                className="h-16 sm:h-20 flex flex-col gap-0.5 sm:gap-1 md:gap-2 px-1 sm:px-2 md:px-4"
+                onClick={() => newWeekMutation.mutate()}
+                disabled={newWeekMutation.isPending}
+                data-testid="button-create-week-home"
+              >
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
+                <span className="text-[10px] sm:text-xs md:text-base leading-tight">Nuova</span>
+              </Button>
+            )}
             
             <Button
               variant="outline"
@@ -449,6 +521,31 @@ export default function Home() {
               <span className="text-[10px] sm:text-xs md:text-base leading-tight">Azioni</span>
             </Button>
           </div>
+
+          {currentConfig && (
+            <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+              {limits[1] > 0 && (
+                <Badge className="bg-primary text-primary-foreground font-mono text-xs sm:text-sm">
+                  +1: {limits[1]}
+                </Badge>
+              )}
+              {limits[2] > 0 && (
+                <Badge className="bg-secondary text-secondary-foreground font-mono text-xs sm:text-sm">
+                  +2: {limits[2]}
+                </Badge>
+              )}
+              {limits[3] > 0 && (
+                <Badge className="bg-chart-3 text-white font-mono text-xs sm:text-sm">
+                  +3: {limits[3]}
+                </Badge>
+              )}
+              {limits[5] > 0 && (
+                <Badge className="bg-accent text-accent-foreground font-mono text-xs sm:text-sm">
+                  +5: {limits[5]}
+                </Badge>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="border-t pt-3 sm:pt-4">
