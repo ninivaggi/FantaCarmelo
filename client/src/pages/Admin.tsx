@@ -198,17 +198,12 @@ export default function AdminPage() {
   };
 
   const handleSaveConfig = () => {
-    if (!activeWeek) {
-      toast({
-        title: "Errore",
-        description: "Nessuna settimana attiva. Crea una settimana dalla pagina Draft.",
-        variant: "destructive",
-      });
-      return;
-    }
+    // Save config as defaults even if no week is active
+    // This allows admin to prepare settings before starting a week
+    const weekId = activeWeek?.id || "default";
 
     saveConfigMutation.mutate({
-      weekId: activeWeek.id,
+      weekId,
       actions1: parseInt(config1),
       actions2: parseInt(config2),
       actions3: parseInt(config3),
@@ -404,7 +399,7 @@ export default function AdminPage() {
                   <div className="pt-4 border-t flex justify-end">
                     <Button
                       onClick={handleSaveConfig}
-                      disabled={saveConfigMutation.isPending || !activeWeek}
+                      disabled={saveConfigMutation.isPending}
                       data-testid="button-save-config"
                     >
                       {saveConfigMutation.isPending ? "Salvataggio..." : "Salva Configurazione"}

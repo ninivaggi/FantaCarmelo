@@ -4,14 +4,17 @@
 Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and Stefano) compete by drafting and tracking actions performed by "Carmelo" throughout the week. Players earn points based on the accuracy of their predictions and the completion of selected actions.
 
 ## Current State
-**Phase:** Task 1 Complete - All schemas and frontend components built
-**Last Updated:** October 20, 2025
+**Phase:** Fully Functional - All features implemented and tested
+**Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 21, 2025: Implemented weekly configuration system with backend storage and API endpoints
+- October 21, 2025: Enhanced Admin page with week-aware UI (locked config during active weeks, dual buttons)
+- October 21, 2025: Simplified action selection dialog UI (single checkbox instead of double indicators)
+- October 21, 2025: Added drafted actions display under user cards on home page
+- October 21, 2025: Removed opponent action blocking - both players can select identical actions
 - October 20, 2025: Complete schema definition for users, actions, weeks, drafted actions, and completed actions
-- October 20, 2025: All frontend pages implemented (Home, Actions, Draft, Leaderboard, Admin)
 - October 20, 2025: Design system configured with custom color palette matching design guidelines
-- October 20, 2025: Layout component with responsive navigation (mobile bottom nav, desktop sidebar)
 
 ## Project Architecture
 
@@ -22,13 +25,16 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 - **Styling:** Tailwind CSS + shadcn/ui components
 - **Fonts:** Inter (primary), JetBrains Mono (numeric/scores)
 
-### Database Schema
+### Database Schema (In-Memory Storage)
 - **users**: id, name
 - **actions**: id, name, points (1, 2, 3, or 5)
 - **weeks**: id, weekNumber, startDate, isActive
 - **draftedActions**: id, weekId, userId, actionId
 - **completedActions**: id, weekId, userId, actionId
-- **weeklyConfigs**: id, weekId, actions1, actions2, actions3, actionsSpecial (draft limits per category)
+- **weeklyConfigs**: id, weekId, actions1, actions2, actions3, actionsSpecial
+  - Stores draft limits per point category
+  - Can save default config with weekId="default" before starting a week
+  - Backend endpoints: GET /api/config/:weekId, POST /api/config
 
 ### Pages Structure
 1. **Home (/)**: User selection screen (Lorenzo, Stefano, or Admin)
@@ -38,15 +44,19 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 5. **Admin (/admin)**: Manage actions (add, edit, delete, change points) and configure weekly draft limits
 
 ### Key Features
-- Weekly draft system with configurable limits per action category
-- Admin panel to set how many actions of each point value can be drafted
-- Mutual exclusion: if one user drafts an action, the other cannot
-- Point tracking: actions worth +1, +2, +3, or +5 points
-- Real-time scoring updates
-- Fully responsive design for mobile and desktop
-- Dark mode support
-- 50+ predefined actions across 4 point categories
-- Admin mode for managing actions and weekly configurations
+- **Weekly draft system** with configurable limits per action category
+- **Admin panel** with week-aware UI:
+  - No active week: config inputs enabled, "Salva Configurazione" visible
+  - Active week: config locked (50% opacity, disabled), "Annulla Settimana" + "Concludi Settimana" buttons
+- **Action selection**: Both players can select the same actions (no opponent blocking)
+- **Drafted actions display**: After draft confirmation, selected actions appear under user cards on home
+- **Single checkbox UI**: Clean action selection interface (removed duplicate selection indicators)
+- **Point tracking**: actions worth +1, +2, +3, or +5 points
+- **Real-time scoring updates**
+- **Fully responsive** design for mobile and desktop
+- **Dark mode support**
+- **50+ predefined actions** across 4 point categories
+- **Admin mode** for managing actions and weekly configurations
 
 ### Color Scheme
 - Primary (Blue): Headers, active states - hsl(212 100% 47%)

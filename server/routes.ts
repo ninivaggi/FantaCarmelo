@@ -186,6 +186,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Weekly Config
+  app.get("/api/config/:weekId", async (req, res) => {
+    try {
+      const config = await storage.getWeeklyConfig(req.params.weekId);
+      if (!config) {
+        return res.status(404).json({ message: "Config not found for this week" });
+      }
+      res.json(config);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/config", async (req, res) => {
+    try {
+      const { weekId, actions1, actions2, actions3, actionsSpecial } = req.body;
+      
+      if (!weekId || actions1 === undefined || actions2 === undefined || 
+          actions3 === undefined || actionsSpecial === undefined) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      const config = await storage.createOrUpdateWeeklyConfig({
+        weekId,
+        actions1,
+        actions2,
+        actions3,
+        actionsSpecial,
+      });
+
+      res.status(201).json(config);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // Completed Actions
   app.get("/api/completed/:weekId", async (req, res) => {
     try {

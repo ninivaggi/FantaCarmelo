@@ -9,6 +9,8 @@ import {
   type InsertDraftedAction,
   type CompletedAction,
   type InsertCompletedAction,
+  type WeeklyConfig,
+  type InsertWeeklyConfig,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -43,6 +45,10 @@ export interface IStorage {
   getCompletedActionsByWeek(weekId: string): Promise<CompletedAction[]>;
   getCompletedActionsByUserAndWeek(userId: string, weekId: string): Promise<CompletedAction[]>;
   createCompletedAction(completed: InsertCompletedAction): Promise<CompletedAction>;
+
+  // Weekly Config
+  getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined>;
+  createOrUpdateWeeklyConfig(config: InsertWeeklyConfig): Promise<WeeklyConfig>;
 }
 
 export class MemStorage implements IStorage {
@@ -51,6 +57,7 @@ export class MemStorage implements IStorage {
   private weeks: Map<string, Week>;
   private draftedActions: Map<string, DraftedAction>;
   private completedActions: Map<string, CompletedAction>;
+  private weeklyConfigs: Map<string, WeeklyConfig>;
 
   constructor() {
     this.users = new Map();
@@ -58,6 +65,7 @@ export class MemStorage implements IStorage {
     this.weeks = new Map();
     this.draftedActions = new Map();
     this.completedActions = new Map();
+    this.weeklyConfigs = new Map();
     
     this.initializeDefaultData();
   }
@@ -274,6 +282,36 @@ export class MemStorage implements IStorage {
     const completed: CompletedAction = { ...insertCompleted, id };
     this.completedActions.set(id, completed);
     return completed;
+  }
+
+  // Weekly Config
+  async getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined> {
+    return this.weeklyConfigs.get(weekId);
+  }
+
+  async createOrUpdateWeeklyConfig(insertConfig: InsertWeeklyConfig): Promise<WeeklyConfig> {
+    // Check if config for this weekId already exists
+    const existing = this.weeklyConfigs.get(insertConfig.weekId);
+    
+    if (existing) {
+      // Update existing config
+      const updated: WeeklyConfig = { ...existing, ...insertConfig };
+      this.weeklyConfigs.set(insertConfig.weekId, updated);
+      return updated;
+    } else {
+      // Create new config
+      const id = randomUUID();
+      const config: WeeklyConfig = { 
+        ...insertConfig,
+        id,
+        actions1: insertConfig.actions1 ?? 2,
+        actions2: insertConfig.actions2 ?? 2,
+        actions3: insertConfig.actions3 ?? 1,
+        actionsSpecial: insertConfig.actionsSpecial ?? 0,
+      };
+      this.weeklyConfigs.set(insertConfig.weekId, config);
+      return config;
+    }
   }
 }
 
