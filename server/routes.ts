@@ -191,6 +191,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "User has already drafted for this week" });
       }
 
+      // Validate that actions respect category limits
+      const actions = await Promise.all(actionIds.map((id: string) => storage.getAction(id)));
+      const actionCounts = { 1: 0, 2: 0, 3: 0, 5: 0 };
+      actions.forEach((action: any) => {
+        if (action) {
+          actionCounts[action.points as keyof typeof actionCounts]++;
+        }
+      });
+
+      if (actionCounts[1] !== weekConfig.actions1 ||
+          actionCounts[2] !== weekConfig.actions2 ||
+          actionCounts[3] !== weekConfig.actions3 ||
+          actionCounts[5] !== weekConfig.actionsSpecial) {
+        return res.status(400).json({ 
+          message: `Actions must match category limits: +1: ${weekConfig.actions1}, +2: ${weekConfig.actions2}, +3: ${weekConfig.actions3}, +5: ${weekConfig.actionsSpecial}` 
+        });
+      }
+
       // Note: We allow both players to select the same actions
       // This is a fantasy game where both can "bet" on the same events
 

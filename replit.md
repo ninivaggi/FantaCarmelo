@@ -8,6 +8,12 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 **Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 21, 2025: Fixed configuration persistence and dynamic draft limits
+  - **PROBLEMA 1 RISOLTO**: Admin page now loads and displays saved configuration values (not hardcoded defaults)
+  - **PROBLEMA 2 RISOLTO**: Draft selection respects saved configuration limits (not fixed at 5 actions)
+  - Added visual feedback: non-selectable actions display with 50% opacity in draft dialog
+  - Backend validation now uses dynamic configuration instead of hardcoded limits
+  - Added category-level validation to ensure correct distribution of selected actions
 - October 21, 2025: Reorganized Home and Admin UI for better configuration management
   - Moved "Nuova Settimana" button from Admin to Home (center position between Draft and Azioni buttons)
   - When active week exists, button changes to "Concludi" (red destructive variant)
