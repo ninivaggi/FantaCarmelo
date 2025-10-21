@@ -32,20 +32,24 @@ export interface IStorage {
   getWeek(id: string): Promise<Week | undefined>;
   getActiveWeek(): Promise<Week | undefined>;
   getAllWeeks(): Promise<Week[]>;
+  getInactiveWeeks(): Promise<Week[]>;
   createWeek(week: InsertWeek): Promise<Week>;
   deactivateAllWeeks(): Promise<void>;
+  deleteWeek(weekId: string): Promise<boolean>;
 
   // Drafted Actions
   getDraftedActionsByWeek(weekId: string): Promise<DraftedAction[]>;
   getDraftedActionsByUserAndWeek(userId: string, weekId: string): Promise<DraftedAction[]>;
   createDraftedAction(draft: InsertDraftedAction): Promise<DraftedAction>;
   deleteDraftsByUserAndWeek(userId: string, weekId: string): Promise<void>;
+  deleteDraftedActionsByWeek(weekId: string): Promise<void>;
 
   // Completed Actions
   getCompletedActionsByWeek(weekId: string): Promise<CompletedAction[]>;
   getCompletedActionsByUserAndWeek(userId: string, weekId: string): Promise<CompletedAction[]>;
   createCompletedAction(completed: InsertCompletedAction): Promise<CompletedAction>;
   deleteCompletedAction(userId: string, weekId: string, actionId: string): Promise<void>;
+  deleteCompletedActionsByWeek(weekId: string): Promise<void>;
 
   // Weekly Config
   getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined>;
@@ -252,6 +256,14 @@ export class MemStorage implements IStorage {
     });
   }
 
+  async getInactiveWeeks(): Promise<Week[]> {
+    return Array.from(this.weeks.values()).filter((week) => !week.isActive);
+  }
+
+  async deleteWeek(weekId: string): Promise<boolean> {
+    return this.weeks.delete(weekId);
+  }
+
   // Drafted Actions
   async getDraftedActionsByWeek(weekId: string): Promise<DraftedAction[]> {
     return Array.from(this.draftedActions.values()).filter((da) => da.weekId === weekId);
@@ -278,6 +290,14 @@ export class MemStorage implements IStorage {
     toDelete.forEach((id) => this.draftedActions.delete(id));
   }
 
+  async deleteDraftedActionsByWeek(weekId: string): Promise<void> {
+    const toDelete = Array.from(this.draftedActions.entries())
+      .filter(([, da]) => da.weekId === weekId)
+      .map(([id]) => id);
+    
+    toDelete.forEach((id) => this.draftedActions.delete(id));
+  }
+
   // Completed Actions
   async getCompletedActionsByWeek(weekId: string): Promise<CompletedAction[]> {
     return Array.from(this.completedActions.values()).filter((ca) => ca.weekId === weekId);
@@ -299,6 +319,14 @@ export class MemStorage implements IStorage {
   async deleteCompletedAction(userId: string, weekId: string, actionId: string): Promise<void> {
     const toDelete = Array.from(this.completedActions.entries())
       .filter(([, ca]) => ca.userId === userId && ca.weekId === weekId && ca.actionId === actionId)
+      .map(([id]) => id);
+    
+    toDelete.forEach((id) => this.completedActions.delete(id));
+  }
+
+  async deleteCompletedActionsByWeek(weekId: string): Promise<void> {
+    const toDelete = Array.from(this.completedActions.entries())
+      .filter(([, ca]) => ca.weekId === weekId)
       .map(([id]) => id);
     
     toDelete.forEach((id) => this.completedActions.delete(id));
