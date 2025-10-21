@@ -279,6 +279,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/completed", async (req, res) => {
+    try {
+      const { weekId, actionId } = req.body;
+
+      if (!weekId || !actionId) {
+        return res.status(400).json({ message: "Must provide weekId and actionId" });
+      }
+
+      const userName = req.headers["x-user-name"] as string;
+      if (!userName) {
+        return res.status(400).json({ message: "User name required in x-user-name header" });
+      }
+
+      const user = await storage.getUserByName(userName);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Delete completed action
+      await storage.deleteCompletedAction(user.id, weekId, actionId);
+
+      res.status(200).json({ message: "Completed action removed" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // Scores
   app.get("/api/scores/total", async (req, res) => {
     try {

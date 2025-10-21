@@ -45,6 +45,7 @@ export interface IStorage {
   getCompletedActionsByWeek(weekId: string): Promise<CompletedAction[]>;
   getCompletedActionsByUserAndWeek(userId: string, weekId: string): Promise<CompletedAction[]>;
   createCompletedAction(completed: InsertCompletedAction): Promise<CompletedAction>;
+  deleteCompletedAction(userId: string, weekId: string, actionId: string): Promise<void>;
 
   // Weekly Config
   getWeeklyConfig(weekId: string): Promise<WeeklyConfig | undefined>;
@@ -282,6 +283,14 @@ export class MemStorage implements IStorage {
     const completed: CompletedAction = { ...insertCompleted, id };
     this.completedActions.set(id, completed);
     return completed;
+  }
+
+  async deleteCompletedAction(userId: string, weekId: string, actionId: string): Promise<void> {
+    const toDelete = Array.from(this.completedActions.entries())
+      .filter(([, ca]) => ca.userId === userId && ca.weekId === weekId && ca.actionId === actionId)
+      .map(([id]) => id);
+    
+    toDelete.forEach((id) => this.completedActions.delete(id));
   }
 
   // Weekly Config

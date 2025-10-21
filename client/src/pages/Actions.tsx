@@ -71,6 +71,30 @@ export default function ActionsPage() {
     },
   });
 
+  const uncompleteMutation = useMutation({
+    mutationFn: async (actionId: string) => {
+      return apiRequest("DELETE", "/api/completed", {
+        weekId: activeWeek!.id,
+        actionId,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/completed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/scores"] });
+      toast({
+        title: "Azione rimossa",
+        description: "Il punteggio è stato aggiornato.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const getActionsWithStatus = (): ActionWithStatus[] => {
     if (!actions || !activeWeek) return [];
 
@@ -220,11 +244,13 @@ export default function ActionsPage() {
                         <Checkbox
                           checked={action.isCompleted}
                           onCheckedChange={() => {
-                            if (!action.isCompleted) {
+                            if (action.isCompleted) {
+                              uncompleteMutation.mutate(action.id);
+                            } else {
                               completeMutation.mutate(action.id);
                             }
                           }}
-                          disabled={action.isCompleted || completeMutation.isPending}
+                          disabled={completeMutation.isPending || uncompleteMutation.isPending}
                           data-testid={`checkbox-action-${action.id}`}
                         />
                       ) : (
