@@ -99,13 +99,13 @@ export default function Storico() {
     });
 
     return (
-      <Card className="mb-6" data-testid={`card-week-${week.id}`}>
-        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-4">
-          <div className="flex items-center gap-3">
-            <Calendar className="w-5 h-5 text-muted-foreground" />
-            <div>
-              <CardTitle className="text-xl">Settimana {week.weekNumber}</CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">{weekDate}</p>
+      <Card className="mb-4 sm:mb-6" data-testid={`card-week-${week.id}`}>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-3 sm:pb-4 px-3 sm:px-6 pt-4 sm:pt-6">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground flex-shrink-0" />
+            <div className="min-w-0">
+              <CardTitle className="text-base sm:text-xl truncate">Settimana {week.weekNumber}</CardTitle>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">{weekDate}</p>
             </div>
           </div>
           <Button
@@ -113,31 +113,39 @@ export default function Storico() {
             size="sm"
             onClick={() => handleDeleteWeek(week.id)}
             data-testid={`button-delete-week-${week.id}`}
+            className="flex-shrink-0"
           >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Elimina
+            <Trash2 className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Elimina</span>
           </Button>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* User scores and actions */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4">
             {userScores.map((userScore) => {
               const userDrafted = (draftedActions || []).filter((da) => da.userId === userScore.userId);
               const userCompleted = (completedActions || []).filter((ca) => ca.userId === userScore.userId);
 
+              // Sort drafted actions by points (ascending)
+              const sortedDrafts = [...userDrafted].sort((a, b) => {
+                const actionA = actions?.find((act) => act.id === a.actionId);
+                const actionB = actions?.find((act) => act.id === b.actionId);
+                return (actionA?.points || 0) - (actionB?.points || 0);
+              });
+
               return (
-                <Card key={userScore.userId} data-testid={`card-user-${userScore.userId}-week-${week.id}`}>
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg">{userScore.userName}</CardTitle>
-                      <Badge variant="secondary" className="text-base font-mono">
+                <Card key={userScore.userId} data-testid={`card-user-${userScore.userId}-week-${week.id}`} className="overflow-hidden">
+                  <CardHeader className="pb-2 sm:pb-3 px-2 sm:px-6 pt-3 sm:pt-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-0">
+                      <CardTitle className="text-sm sm:text-lg truncate">{userScore.userName}</CardTitle>
+                      <Badge variant="secondary" className="text-xs sm:text-base font-mono w-fit">
                         {userScore.score} pts
                       </Badge>
                     </div>
                   </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {userDrafted.map((draft) => {
+                  <CardContent className="px-2 sm:px-6 pb-3 sm:pb-6">
+                    <div className="space-y-1 sm:space-y-2">
+                      {sortedDrafts.map((draft) => {
                         const action = actions?.find((a) => a.id === draft.actionId);
                         const isCompleted = userCompleted.some((ca) => ca.actionId === draft.actionId);
                         
@@ -156,20 +164,20 @@ export default function Storico() {
                         return (
                           <div
                             key={draft.id}
-                            className={`flex items-start gap-2 p-2 rounded border-l-4 ${borderColor || "border-l-transparent"} bg-muted/50`}
+                            className={`flex items-start gap-1 sm:gap-2 p-1.5 sm:p-2 rounded border-l-4 ${borderColor || "border-l-transparent"} bg-muted/50`}
                             data-testid={`action-${draft.actionId}-user-${userScore.userId}`}
                           >
                             <div className="flex-shrink-0 mt-0.5">
                               {isCompleted ? (
-                                <CheckCircle2 className="w-4 h-4 text-secondary" />
+                                <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-secondary" />
                               ) : (
-                                <XCircle className="w-4 h-4 text-muted-foreground" />
+                                <XCircle className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground" />
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm leading-tight">{action.name}</p>
-                              <p className="text-xs text-muted-foreground mt-0.5">
-                                {isCompleted ? "Azione avvenuta" : "Azione non avvenuta"} • +{action.points}
+                              <p className="text-[10px] sm:text-sm leading-tight break-words">{action.name}</p>
+                              <p className="text-[9px] sm:text-xs text-muted-foreground mt-0.5">
+                                {isCompleted ? "Avvenuta" : "Non avvenuta"} • +{action.points}
                               </p>
                             </div>
                           </div>
@@ -187,21 +195,22 @@ export default function Storico() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-6">
+    <div className="min-h-screen bg-background p-2 sm:p-4 md:p-6">
       <div className="max-w-5xl mx-auto">
         {/* Header */}
-        <div className="mb-6">
+        <div className="mb-4 sm:mb-6">
           <Button
             variant="ghost"
             onClick={() => setLocation("/")}
-            className="mb-4"
+            className="mb-3 sm:mb-4"
             data-testid="button-back-home"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Torna alla Home
+            <span className="hidden sm:inline">Torna alla Home</span>
+            <span className="sm:hidden">Home</span>
           </Button>
-          <h1 className="text-3xl font-bold">Storico Settimane</h1>
-          <p className="text-muted-foreground mt-2">
+          <h1 className="text-2xl sm:text-3xl font-bold">Storico Settimane</h1>
+          <p className="text-xs sm:text-base text-muted-foreground mt-1 sm:mt-2">
             Visualizza tutte le settimane concluse con punteggi e azioni
           </p>
         </div>

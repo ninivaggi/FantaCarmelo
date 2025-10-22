@@ -471,7 +471,8 @@ export default function Home() {
     const userDrafts = draftedActions.filter((da) => da.userId === userId);
     return userDrafts
       .map((draft) => actions.find((a) => a.id === draft.actionId))
-      .filter((a): a is Action => a !== undefined);
+      .filter((a): a is Action => a !== undefined)
+      .sort((a, b) => a.points - b.points); // Sort by points (ascending: +1, +2, +3, +5)
   };
 
   const isActionCompleted = (userName: string, actionId: string) => {
