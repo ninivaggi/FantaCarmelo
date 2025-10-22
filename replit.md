@@ -8,6 +8,10 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 **Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 22, 2025: UI improvements for mobile experience
+  - **Ordinamento azioni**: Le azioni drafted nella home sono ora ordinate per punteggio crescente (+1, +2, +3, +5)
+  - **Layout storico mobile**: Lo storico usa sempre 2 colonne (Lorenzo/Stefano) anche su smartphone
+  - **Fix overflow mobile**: Ridotti padding, gap e dimensioni font per evitare scroll orizzontale
 - October 22, 2025: Implemented draft confirmation system with user tags
   - **Campo confirmed**: Aggiunto campo `confirmed` (boolean) allo schema draftedActions
   - **Tag utente nel modale**: Mostra badge con nome utente per azioni selezionate da altri (SOLO nel modale)

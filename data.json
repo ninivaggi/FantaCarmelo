@@ -277,6 +277,12 @@
       "startDate": "2025-10-22T08:47:11.407Z",
       "isActive": false,
       "id": "70c4c2fc-95e9-43ba-8a62-c69349098405"
+    },
+    {
+      "weekNumber": 2,
+      "startDate": "2025-10-22T08:53:50.235Z",
+      "isActive": false,
+      "id": "e11231d2-f773-46f1-bd4c-137300662905"
     }
   ],
   "draftedActions": [
@@ -419,9 +425,174 @@
       "actionId": "14e41061-238f-4c00-b4ae-8dc49dd7962d",
       "id": "69cafdb8-22fc-4b78-99a2-bfab315cfe73",
       "confirmed": false
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "ccaf88b5-669c-4dab-ac2a-a9dc0bd08ab3",
+      "id": "b9c6d565-2fae-4c16-b203-9b8c94d227b4",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "57915f05-82f9-497f-bc2b-16441628657f",
+      "id": "c308b129-87f0-4ada-9060-a1f2aaa3e80b",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "dc76e8ce-9c6d-4147-9783-9e2b8aa8d8ad",
+      "id": "cd669b93-c506-4ca2-8de5-b2b5e3d71a3e",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "b31ee663-b5bb-4ec2-9c03-238cd2a46258",
+      "id": "c66e44e2-56e0-4f54-9d5b-9bf87d30522f",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "191ca603-8609-46b2-acc7-e66010e644a8",
+      "id": "f17bb95b-f774-4b58-b7a6-116b095d0cd7",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "d1abbb4c-9d74-4495-a440-f7255d1a9f6b",
+      "id": "a84123a8-41ef-4d29-b0ee-c473eb94f0b1",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "93639d09-ec8d-4ab7-8269-1a06ce940cfd",
+      "id": "c7092bd7-d542-4994-bd2c-f57f6eeeb6cc",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "72b00ec2-8e08-4190-a3a2-82c2400a9a86",
+      "id": "5939a27e-73ee-4211-9a72-541d1e0a1613",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "41a3b566-9d32-4adf-aec8-4c09de901ae7",
+      "id": "40761888-5aa3-4583-8f42-fbc7f2ae8792",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "c7421539-c8ee-4c0b-b88c-2ae8152de31a",
+      "id": "aeee7494-1be8-4935-8d2f-c8081e1cc3c6",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "ccaf88b5-669c-4dab-ac2a-a9dc0bd08ab3",
+      "id": "0871bf8f-9325-42fe-9238-daef54eaf705",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "57915f05-82f9-497f-bc2b-16441628657f",
+      "id": "8d24b71d-fee8-40d2-ab12-d6cb9a9c8274",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "dc76e8ce-9c6d-4147-9783-9e2b8aa8d8ad",
+      "id": "822b9166-73e0-4825-9177-53a72f7c4a02",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "b31ee663-b5bb-4ec2-9c03-238cd2a46258",
+      "id": "8062f5fc-ab6b-42f7-8814-5def70bfeab3",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "191ca603-8609-46b2-acc7-e66010e644a8",
+      "id": "43403fcf-5f26-4d80-800e-bd2e4b676088",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "d1abbb4c-9d74-4495-a440-f7255d1a9f6b",
+      "id": "8683c1f7-b3e6-4686-bb64-ccf828e54532",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "93639d09-ec8d-4ab7-8269-1a06ce940cfd",
+      "id": "6d6ae1dc-0d8f-4e74-b0ef-614cca58ffe3",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "72b00ec2-8e08-4190-a3a2-82c2400a9a86",
+      "id": "9d0865ac-17c5-47c0-a6cb-16e43a79173c",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "41a3b566-9d32-4adf-aec8-4c09de901ae7",
+      "id": "ad1d6b02-8d09-4758-bc6c-d525e4323681",
+      "confirmed": true
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "c7421539-c8ee-4c0b-b88c-2ae8152de31a",
+      "id": "2079190e-426e-4e5d-9f3c-1d2a65cd2b03",
+      "confirmed": true
     }
   ],
-  "completedActions": [],
+  "completedActions": [
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "ccaf88b5-669c-4dab-ac2a-a9dc0bd08ab3",
+      "id": "f5013dcd-46ce-47bc-8268-bc688d71070a"
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "98881405-a2c4-4bd3-93a8-c60cb8622840",
+      "actionId": "dc76e8ce-9c6d-4147-9783-9e2b8aa8d8ad",
+      "id": "baf1185d-a16a-4653-b45a-8db0cee2950a"
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "57915f05-82f9-497f-bc2b-16441628657f",
+      "id": "b0cfa2c4-0924-46bd-ad2d-b22fff6e39d3"
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "userId": "03bb4a1d-0def-4d5a-b7d7-495c2d2fed1e",
+      "actionId": "b31ee663-b5bb-4ec2-9c03-238cd2a46258",
+      "id": "b86adbef-551f-4956-b147-a2e5185e4175"
+    }
+  ],
   "weeklyConfigs": [
     {
       "id": "7ab0b9cc-bc53-42dd-abb6-1b43b33b495a",
@@ -502,6 +673,14 @@
       "actions3": 2,
       "actionsSpecial": 4,
       "id": "a55f3ee8-96d8-4c9a-9a3e-b8093658a700"
+    },
+    {
+      "weekId": "e11231d2-f773-46f1-bd4c-137300662905",
+      "actions1": 2,
+      "actions2": 2,
+      "actions3": 2,
+      "actionsSpecial": 4,
+      "id": "9a33627b-97c3-4ec3-b5f3-5ca6389a4496"
     }
   ]
 }
