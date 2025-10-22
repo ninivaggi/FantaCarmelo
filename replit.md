@@ -8,6 +8,14 @@ Fanta Carmelo is a multi-user weekly fantasy game where two players (Lorenzo and
 **Last Updated:** October 21, 2025
 
 ## Recent Changes
+- October 22, 2025: Implemented draft confirmation system with user tags
+  - **Campo confirmed**: Aggiunto campo `confirmed` (boolean) allo schema draftedActions
+  - **Tag utente nel modale**: Mostra badge con nome utente per azioni selezionate da altri (SOLO nel modale)
+  - **Tre stati UI**: Nessun draft (Plus), Draft non confermato (Edit/Conferma), Draft confermato (Check icon)
+  - **Modifica draft**: Bottone "Modifica" riapre modale con azioni pre-selezionate, permette di modificarle prima della conferma
+  - **Conferma definitiva**: Bottone "Conferma" imposta confirmed=true, mostra solo icona check
+  - **Endpoint API**: POST /api/drafts/confirm, DELETE /api/drafts per modifica
+  - **Fix invalidazione query**: Corretta invalidazione con chiave completa ["/api/drafts", weekId]
 - October 21, 2025: Implemented JSON file persistence system
   - All data (users, actions, weeks, drafts, completions, configs) saved to `data.json` in project root
   - Automatic save after every data modification (create, update, delete operations)
@@ -62,7 +70,9 @@ All data is stored in `data.json` with the following structure:
 - **users**: id, name
 - **actions**: id, name, points (1, 2, 3, or 5)
 - **weeks**: id, weekNumber, startDate, isActive
-- **draftedActions**: id, weekId, userId, actionId
+- **draftedActions**: id, weekId, userId, actionId, **confirmed** (boolean, default false)
+  - **confirmed=false**: Draft salvato ma non confermato, mostra bottoni Edit/Conferma
+  - **confirmed=true**: Draft confermato definitivamente, mostra solo icona check
 - **completedActions**: id, weekId, userId, actionId
 - **weeklyConfigs**: id, weekId, actions1, actions2, actions3, actionsSpecial
   - Stores draft limits per point category
@@ -93,8 +103,16 @@ All data is stored in `data.json` with the following structure:
 - **Admin panel** with week-aware UI:
   - Draft config: Edit limits (disabled during active week), "Salva Configurazione" in header
   - Actions management: Add, edit, delete actions with point values
-- **Action selection**: Both players can select the same actions (no opponent blocking)
-- **Drafted actions display**: After draft confirmation, selected actions appear under user cards on home
+- **Draft selection with user tags**:
+  - Both players can select the same actions (no opponent blocking)
+  - In modal: see badge with other player's name on actions they selected
+  - Tags visible ONLY in modal, NOT in home preview
+- **Three-state draft workflow**:
+  - **No draft**: Shows Plus (+) button to start selection
+  - **Draft saved, not confirmed**: Shows two buttons "Modifica" and "Conferma"
+  - **Draft confirmed**: Shows only check icon (CheckCircle2), cannot be modified
+- **Draft editing**: "Modifica" button reopens modal with previously selected actions, allows changes
+- **Drafted actions display**: After draft save, selected actions appear under user cards on home
 - **Action completion tracking**:
   - Click drafted actions to toggle between AZIONE AVVENUTA (completed) and AZIONE NON AVVENUTA (not completed)
   - Completed actions show colored left border matching point value (blue=+1, green=+2, orange=+3, purple=+5)

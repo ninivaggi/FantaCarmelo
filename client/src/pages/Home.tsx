@@ -108,7 +108,7 @@ export default function Home() {
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/drafts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/drafts", activeWeek?.id] });
       setSelectedActions([]);
       setOpenDialog(null);
       toast({
@@ -138,7 +138,7 @@ export default function Home() {
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/drafts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/drafts", activeWeek?.id] });
       toast({
         title: "Draft confermato!",
         description: "Le tue azioni sono state confermate definitivamente.",
@@ -166,8 +166,8 @@ export default function Home() {
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/drafts"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/completed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/drafts", activeWeek?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/completed", activeWeek?.id] });
       toast({
         title: "Draft eliminato!",
         description: "Puoi ora riselezionare le tue azioni.",
