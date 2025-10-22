@@ -28,6 +28,7 @@ interface ActionWithDraftStatus extends Action {
   isSelected: boolean;
   isSelectedByOpponent: boolean;
   canSelectMore: boolean;
+  selectedByUserNames: string[];
 }
 
 export default function Home() {
@@ -113,6 +114,63 @@ export default function Home() {
       toast({
         title: "Draft salvato!",
         description: "Le azioni sono state selezionate con successo.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const confirmDraftMutation = useMutation({
+    mutationFn: async (userName: string) => {
+      const prevUser = localStorage.getItem("currentUser");
+      localStorage.setItem("currentUser", userName);
+      const result = await apiRequest("POST", "/api/drafts/confirm", {
+        weekId: activeWeek!.id,
+      });
+      if (prevUser) {
+        localStorage.setItem("currentUser", prevUser);
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/drafts"] });
+      toast({
+        title: "Draft confermato!",
+        description: "Le tue azioni sono state confermate definitivamente.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Errore",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteDraftMutation = useMutation({
+    mutationFn: async (userName: string) => {
+      const prevUser = localStorage.getItem("currentUser");
+      localStorage.setItem("currentUser", userName);
+      const result = await apiRequest("DELETE", "/api/drafts", {
+        weekId: activeWeek!.id,
+      });
+      if (prevUser) {
+        localStorage.setItem("currentUser", prevUser);
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/drafts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/completed"] });
+      toast({
+        title: "Draft eliminato!",
+        description: "Puoi ora riselezionare le tue azioni.",
       });
     },
     onError: (error: Error) => {
@@ -218,16 +276,40 @@ export default function Home() {
     return draftedActions?.some((da) => da.userId === userId) || false;
   };
 
+  const isDraftConfirmed = (userName: string) => {
+    if (!draftedActions || !users) return false;
+    const userId = users.find((u) => u.name === userName)?.id;
+    if (!userId) return false;
+    
+    const userDrafts = draftedActions.filter((da) => da.userId === userId);
+    if (userDrafts.length === 0) return false;
+    
+    return userDrafts.every((da) => da.confirmed);
+  };
+
   const openActionsDialog = (userName: string) => {
-    if (userHasDrafted(userName)) {
+    if (userHasDrafted(userName) && isDraftConfirmed(userName)) {
       toast({
-        title: "Draft già completato",
-        description: `${userName} ha già completato il draft per questa settimana.`,
+        title: "Draft già confermato",
+        description: `${userName} ha già confermato il draft per questa settimana.`,
       });
       return;
     }
+    
     setOpenDialog(userName);
-    setSelectedActions([]);
+    
+    // If user already drafted, pre-select their actions for editing
+    if (userHasDrafted(userName)) {
+      const userId = users?.find((u) => u.name === userName)?.id;
+      if (userId && draftedActions) {
+        const userDraftActionIds = draftedActions
+          .filter((da) => da.userId === userId)
+          .map((da) => da.actionId);
+        setSelectedActions(userDraftActionIds);
+      }
+    } else {
+      setSelectedActions([]);
+    }
   };
 
   const getSelectedCountByPoints = () => {
@@ -264,8 +346,22 @@ export default function Home() {
 
     return actions.map((action) => {
       const isSelected = selectedActions.includes(action.id);
-      // Allow both players to select the same actions (no opponent blocking)
-      const isSelectedByOpponent = false;
+      
+      // Find which users have selected this action
+      const selectedByUserNames: string[] = [];
+      if (draftedActions && users) {
+        const actionDrafts = draftedActions.filter((da) => da.actionId === action.id);
+        actionDrafts.forEach((draft) => {
+          const user = users.find((u) => u.id === draft.userId);
+          if (user && user.name !== openDialog) {
+            if (!selectedByUserNames.includes(user.name)) {
+              selectedByUserNames.push(user.name);
+            }
+          }
+        });
+      }
+
+      const isSelectedByOpponent = selectedByUserNames.length > 0;
 
       const pointLimit = limits[action.points as keyof typeof limits];
       const currentCount = selectedCounts[action.points as keyof typeof selectedCounts];
@@ -276,6 +372,7 @@ export default function Home() {
         isSelected,
         isSelectedByOpponent,
         canSelectMore,
+        selectedByUserNames,
       };
     });
   };
@@ -314,8 +411,15 @@ export default function Home() {
     });
   };
 
-  const handleSaveDraft = () => {
+  const handleSaveDraft = async () => {
     if (!openDialog) return;
+    
+    // If user is editing (already has a draft), delete it first
+    if (userHasDrafted(openDialog)) {
+      await deleteDraftMutation.mutateAsync(openDialog);
+    }
+    
+    // Then save the new draft
     saveDraftMutation.mutate({ userName: openDialog, actionIds: selectedActions });
   };
 
@@ -386,6 +490,7 @@ export default function Home() {
     const { totalScore, weeklyScore } = getUserScore(userName);
     const userColor = getUserColor(userName);
     const hasDrafted = userHasDrafted(userName);
+    const isConfirmed = isDraftConfirmed(userName);
     const draftedActionsList = getUserDraftedActions(userName);
 
     return (
@@ -427,16 +532,47 @@ export default function Home() {
           </p>
         ) : (
           <>
-            <Button
-              variant="outline"
-              size="icon"
-              className="w-full"
-              onClick={() => openActionsDialog(userName)}
-              disabled={hasDrafted}
-              data-testid={`button-${userName.toLowerCase()}-actions`}
-            >
-              {hasDrafted ? <CheckCircle2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-            </Button>
+            {!hasDrafted ? (
+              <Button
+                variant="outline"
+                size="icon"
+                className="w-full"
+                onClick={() => openActionsDialog(userName)}
+                data-testid={`button-${userName.toLowerCase()}-actions`}
+              >
+                <Plus className="w-5 h-5" />
+              </Button>
+            ) : isConfirmed ? (
+              <Button
+                variant="outline"
+                size="icon"
+                className="w-full"
+                disabled
+                data-testid={`button-${userName.toLowerCase()}-confirmed`}
+              >
+                <CheckCircle2 className="w-5 h-5" />
+              </Button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openActionsDialog(userName)}
+                  data-testid={`button-${userName.toLowerCase()}-edit`}
+                >
+                  Modifica
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => confirmDraftMutation.mutate(userName)}
+                  disabled={confirmDraftMutation.isPending}
+                  data-testid={`button-${userName.toLowerCase()}-confirm`}
+                >
+                  {confirmDraftMutation.isPending ? "..." : "Conferma"}
+                </Button>
+              </div>
+            )}
             
             {hasDrafted && draftedActionsList.length > 0 && (
               <div className="space-y-1.5 sm:space-y-2" data-testid={`list-${userName.toLowerCase()}-drafted-actions`}>
@@ -625,7 +761,18 @@ export default function Home() {
                               data-testid={`dialog-checkbox-${action.id}`}
                             />
                             <div className="flex-1 min-w-0">
-                              <p className="font-medium text-foreground text-xs sm:text-sm break-words">{action.name}</p>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="font-medium text-foreground text-xs sm:text-sm break-words">{action.name}</p>
+                                {action.selectedByUserNames.map((userName) => (
+                                  <Badge
+                                    key={userName}
+                                    variant="outline"
+                                    className="text-[10px] sm:text-xs"
+                                  >
+                                    {userName}
+                                  </Badge>
+                                ))}
+                              </div>
                             </div>
                           <Badge className={`${getPointBadgeColor(action.points)} font-mono text-xs flex-shrink-0`}>
                             +{action.points}
