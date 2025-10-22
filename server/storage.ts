@@ -45,6 +45,8 @@ export interface IStorage {
   createDraftedAction(draft: InsertDraftedAction): Promise<DraftedAction>;
   deleteDraftsByUserAndWeek(userId: string, weekId: string): Promise<void>;
   deleteDraftedActionsByWeek(weekId: string): Promise<void>;
+  confirmDraftByUserAndWeek(userId: string, weekId: string): Promise<void>;
+  isDraftConfirmed(userId: string, weekId: string): Promise<boolean>;
 
   // Completed Actions
   getCompletedActionsByWeek(weekId: string): Promise<CompletedAction[]>;
@@ -350,7 +352,7 @@ export class MemStorage implements IStorage {
 
   async createDraftedAction(insertDraft: InsertDraftedAction): Promise<DraftedAction> {
     const id = randomUUID();
-    const draft: DraftedAction = { ...insertDraft, id };
+    const draft: DraftedAction = { ...insertDraft, id, confirmed: insertDraft.confirmed ?? false };
     this.draftedActions.set(id, draft);
     await this.saveToFile();
     return draft;
@@ -372,6 +374,28 @@ export class MemStorage implements IStorage {
     
     toDelete.forEach((id) => this.draftedActions.delete(id));
     await this.saveToFile();
+  }
+
+  async confirmDraftByUserAndWeek(userId: string, weekId: string): Promise<void> {
+    const userDrafts = Array.from(this.draftedActions.values()).filter(
+      (da) => da.userId === userId && da.weekId === weekId
+    );
+    
+    userDrafts.forEach((draft) => {
+      draft.confirmed = true;
+    });
+    
+    await this.saveToFile();
+  }
+
+  async isDraftConfirmed(userId: string, weekId: string): Promise<boolean> {
+    const userDrafts = Array.from(this.draftedActions.values()).filter(
+      (da) => da.userId === userId && da.weekId === weekId
+    );
+    
+    if (userDrafts.length === 0) return false;
+    
+    return userDrafts.every((draft) => draft.confirmed);
   }
 
   // Completed Actions

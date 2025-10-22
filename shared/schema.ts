@@ -51,6 +51,7 @@ export const draftedActions = pgTable("drafted_actions", {
   weekId: varchar("week_id").notNull(),
   userId: varchar("user_id").notNull(),
   actionId: varchar("action_id").notNull(),
+  confirmed: boolean("confirmed").notNull().default(false),
 });
 
 export const insertDraftedActionSchema = createInsertSchema(draftedActions).omit({

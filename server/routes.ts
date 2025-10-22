@@ -261,6 +261,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/drafts/confirm", async (req, res) => {
+    try {
+      const { weekId } = req.body;
+      
+      if (!weekId) {
+        return res.status(400).json({ message: "Must provide weekId" });
+      }
+
+      const userName = req.headers["x-user-name"] as string;
+      if (!userName) {
+        return res.status(400).json({ message: "User name required in x-user-name header" });
+      }
+
+      const user = await storage.getUserByName(userName);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Confirm draft
+      await storage.confirmDraftByUserAndWeek(user.id, weekId);
+
+      res.status(200).json({ message: "Draft confirmed successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/drafts", async (req, res) => {
+    try {
+      const { weekId } = req.body;
+      
+      if (!weekId) {
+        return res.status(400).json({ message: "Must provide weekId" });
+      }
+
+      const userName = req.headers["x-user-name"] as string;
+      if (!userName) {
+        return res.status(400).json({ message: "User name required in x-user-name header" });
+      }
+
+      const user = await storage.getUserByName(userName);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Delete user's draft for this week
+      await storage.deleteDraftsByUserAndWeek(user.id, weekId);
+
+      res.status(200).json({ message: "Draft deleted successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // Weekly Config
   app.get("/api/config/:weekId", async (req, res) => {
     try {
